@@ -1,89 +1,270 @@
-import { useState, useEffect } from 'react';
-import { X, User, Calendar, Package, MapPin } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import {
+    X,
+    Calendar,
+    Package,
+    MapPin,
+    Share2,
+    Search,
+    LogIn,
+    ArrowUpDown,
+} from 'lucide-react';
 import { userApi, imageApi } from '../api/endpoints';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { NO_PHOTO, formatPrice, extractErrorMessage, isProductSold } from '../utils/formatters';
 
-const NO_PHOTO =
-    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%2318181b'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2371717a' font-family='sans-serif' font-size='10'>НЕТ ФОТО</text></svg>";
+export default function SellerModal({
+    nickName,
+    isOpen,
+    onClose,
+    onSelectProduct,
+    catalogProducts = [],
+    onOpenAuth,
+}) {
+    const { isAuthenticated } = useAuth();
+    const { toast } = useToast();
 
-export default function SellerModal({ nickName, isOpen, onClose, onSelectProduct }) {
     const [seller, setSeller] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(Boolean(isOpen && nickName && isAuthenticated));
+    const [authRequired, setAuthRequired] = useState(false);
     const [error, setError] = useState('');
+    const [localSearch, setLocalSearch] = useState('');
+    const [sortBy, setSortBy] = useState('newest');
 
     useEffect(() => {
-        if (!isOpen || !nickName) return;
+        if (!isOpen || !nickName || !isAuthenticated) return;
 
-        setLoading(true);
-        setError('');
-
+        let cancelled = false;
         userApi
             .getByNickname(nickName)
-            .then((res) => setSeller(res.data))
-            .catch((err) => setError(err.response?.data?.message || 'Не удалось загрузить данные продавца'))
-            .finally(() => setLoading(false));
-    }, [isOpen, nickName]);
+            .then((res) => {
+                if (!cancelled) {
+                    setSeller(res.data);
+                    setAuthRequired(false);
+                }
+            })
+            .catch((err) => {
+                if (cancelled) return;
+                const status = err?.response?.status;
+                if (status === 401 || status === 403) {
+                    setAuthRequired(true);
+                } else {
+                    setError(extractErrorMessage(err, 'Не удалось загрузить данные продавца'));
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
 
-    if (!isOpen) return null;
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, nickName, isAuthenticated]);
+
+    const fallbackProducts = useMemo(() => {
+        if (!nickName) return [];
+        return catalogProducts.filter(
+            (p) =>
+                !isProductSold(p) &&
+                p.sellerNickName &&
+                p.sellerNickName.toLowerCase() === nickName.toLowerCase()
+        );
+    }, [catalogProducts, nickName]);
+
+    const allProducts = useMemo(() => {
+        return seller?.products ?? fallbackProducts;
+    }, [seller?.products, fallbackProducts]);
+
+    const filteredProducts = useMemo(() => {
+        const q = localSearch.trim().toLowerCase();
+        const list = allProducts.filter(
+            (p) =>
+                !q ||
+                (p.title || '').toLowerCase().includes(q) ||
+                (p.city || '').toLowerCase().includes(q)
+        );
+
+        return [...list].sort((a, b) => {
+            if (sortBy === 'price_asc') return Number(a.price) - Number(b.price);
+            if (sortBy === 'price_desc') return Number(b.price) - Number(a.price);
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        });
+    }, [allProducts, localSearch, sortBy]);
+
+    if (!isOpen || !nickName) return null;
 
     const formattedDate = seller?.registeredAt
         ? new Date(seller.registeredAt).toLocaleDateString('ru-RU', {
-            year: 'numeric',
-            month: 'long',
-        })
+              year: 'numeric',
+              month: 'long',
+          })
         : null;
 
+    const sellerCities = [...new Set(allProducts.map((p) => p.city).filter(Boolean))];
+    const initials = nickName.slice(0, 2).toUpperCase();
+
+    const handleShareSeller = async () => {
+        const url = `${window.location.origin}/?seller=${encodeURIComponent(nickName)}`;
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success('Ссылка на витрину продавца скопирована');
+        } catch {
+            toast.info(`Ссылка: ${url}`);
+        }
+    };
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div className="w-full max-w-2xl border border-zinc-900 bg-zinc-950 p-6 rounded-2xl shadow-2xl flex flex-col max-h-[85vh]">
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-900">
+        <div
+            onClick={onClose}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-fade-scale-in w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl flex flex-col max-h-[88vh]"
+            >
+                <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-                            <User size={20} />
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-zinc-700 to-zinc-900 border border-white/[0.15] flex items-center justify-center text-white font-bold text-sm">
+                            {initials}
                         </div>
                         <div>
-                            <h2 className="text-base font-semibold text-white">@{nickName}</h2>
-                            <span className="text-xs text-zinc-500">Профиль продавца</span>
+                            <h2 className="text-base font-bold text-white">@{nickName}</h2>
+                            <span className="text-xs text-zinc-400">Витрина продавца</span>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-zinc-400 hover:text-white transition cursor-pointer">
-                        <X size={20} />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={handleShareSeller}
+                            title="Поделиться профилем"
+                            className="btn-graphite p-2 rounded-xl border border-white/[0.08] bg-[#18181d] text-zinc-400 hover:text-white hover:border-zinc-500 cursor-pointer"
+                        >
+                            <Share2 size={16} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
                 </div>
 
                 {loading ? (
-                    <div className="py-20 text-center text-sm text-zinc-500">Загрузка информации...</div>
+                    <div className="py-20 text-center text-sm text-zinc-400">Загрузка витрины...</div>
                 ) : error ? (
                     <div className="py-20 text-center text-sm text-red-400">{error}</div>
                 ) : (
-                    <div className="flex-1 overflow-y-auto py-4 space-y-6">
-                        <div className="flex items-center gap-2 p-3 rounded-xl bg-zinc-900/40 border border-zinc-900 text-xs text-zinc-400">
-                            <Calendar size={14} className="text-zinc-500 flex-shrink-0" />
-                            <span>
-                {formattedDate ? `На Stash с ${formattedDate}` : 'Продавец площадки Stash'}
-              </span>
+                    <div className="flex-1 overflow-y-auto py-4 space-y-5">
+                        {(!isAuthenticated || authRequired) && (
+                            <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.09] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p className="text-xs text-zinc-300 leading-relaxed">
+                                    Показаны активные объявления из каталога. Войдите в аккаунт, чтобы увидеть
+                                    полный профиль и дату регистрации продавца.
+                                </p>
+                                {onOpenAuth && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            onClose();
+                                            onOpenAuth();
+                                        }}
+                                        className="btn-sheen inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white to-zinc-300 text-zinc-950 text-xs font-semibold cursor-pointer flex-shrink-0"
+                                    >
+                                        <LogIn size={14} />
+                                        <span>Войти</span>
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#16161b] border border-white/[0.07] text-xs text-zinc-300 whitespace-nowrap">
+                                <Calendar size={14} className="text-zinc-400 flex-shrink-0" />
+                                <span>
+                                    {formattedDate ? `На Stash с ${formattedDate}` : 'Продавец Stash'}
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#16161b] border border-white/[0.07] text-xs text-zinc-300 whitespace-nowrap">
+                                <Package size={14} className="text-zinc-400 flex-shrink-0" />
+                                <span className="tabular-nums">В продаже: {allProducts.length}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#16161b] border border-white/[0.07] text-xs text-zinc-300">
+                                <MapPin size={14} className="text-zinc-400 flex-shrink-0" />
+                                <span>
+                                    {sellerCities.length > 0 ? sellerCities.join(', ') : 'Город не указан'}
+                                </span>
+                            </div>
                         </div>
 
                         <div>
-                            <div className="flex items-center gap-2 mb-3">
-                                <Package size={15} className="text-zinc-400" />
-                                <h3 className="text-sm font-medium text-white">
-                                    Товары в продаже ({seller?.products?.length || 0})
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+                                <h3 className="text-sm font-semibold text-white tabular-nums">
+                                    Товары продавца ({filteredProducts.length})
                                 </h3>
+
+                                {allProducts.length > 2 && (
+                                    <div className="flex items-center gap-2">
+                                        <div className="relative flex-1 sm:w-44">
+                                            <Search
+                                                size={13}
+                                                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500"
+                                            />
+                                            <input
+                                                type="text"
+                                                value={localSearch}
+                                                onChange={(e) => setLocalSearch(e.target.value)}
+                                                placeholder="Поиск у продавца..."
+                                                className="w-full bg-[#111115] border border-white/[0.08] rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                                            />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setSortBy((prev) =>
+                                                    prev === 'newest'
+                                                        ? 'price_asc'
+                                                        : prev === 'price_asc'
+                                                            ? 'price_desc'
+                                                            : 'newest'
+                                                )
+                                            }
+                                            className="btn-graphite flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/[0.08] bg-[#16161b] text-xs text-zinc-300 hover:text-white cursor-pointer"
+                                        >
+                                            <ArrowUpDown size={12} />
+                                            <span>
+                                                {sortBy === 'newest'
+                                                    ? 'Новые'
+                                                    : sortBy === 'price_asc'
+                                                        ? 'Дешевле'
+                                                        : 'Дороже'}
+                                            </span>
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
-                            {!seller?.products || seller.products.length === 0 ? (
-                                <div className="text-center py-12 text-sm text-zinc-500">
-                                    У продавца нет активных объявлений
+                            {filteredProducts.length === 0 ? (
+                                <div className="text-center py-12 text-sm text-zinc-400">
+                                    {allProducts.length === 0
+                                        ? 'У продавца сейчас нет активных объявлений'
+                                        : 'Ничего не найдено по вашему запросу'}
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                    {seller.products.map((p) => {
-                                        const photo = p.previewImageId ? imageApi.getUrl(p.previewImageId) : NO_PHOTO;
+                                    {filteredProducts.map((p) => {
+                                        const photo = p.previewImageId
+                                            ? imageApi.getUrl(p.previewImageId)
+                                            : NO_PHOTO;
                                         return (
                                             <div
                                                 key={p.id}
                                                 onClick={() => onSelectProduct(p)}
-                                                className="group border border-zinc-900 bg-zinc-900/40 hover:bg-zinc-900/80 hover:border-zinc-800 rounded-xl overflow-hidden p-2.5 transition cursor-pointer flex flex-col justify-between"
+                                                className="group border border-white/[0.07] bg-gradient-to-b from-[#1a1a20] to-[#111115] hover:border-zinc-500 rounded-xl overflow-hidden p-2.5 transition cursor-pointer flex flex-col justify-between"
                                             >
                                                 <div className="aspect-square w-full rounded-lg overflow-hidden bg-black mb-2 relative">
                                                     <img
@@ -102,11 +283,11 @@ export default function SellerModal({ nickName, isOpen, onClose, onSelectProduct
                                                         <h4 className="text-xs font-medium text-zinc-200 group-hover:text-white truncate">
                                                             {p.title}
                                                         </h4>
-                                                        <span className="text-xs font-semibold text-white whitespace-nowrap">
-                              {p.price} BYN
-                            </span>
+                                                        <span className="text-xs font-bold text-white whitespace-nowrap tabular-nums">
+                                                            {formatPrice(p.price)}
+                                                        </span>
                                                     </div>
-                                                    <div className="flex items-center gap-1 text-[11px] text-zinc-500 mt-1">
+                                                    <div className="flex items-center gap-1 text-xs text-zinc-400 mt-1">
                                                         <MapPin size={11} />
                                                         <span className="truncate">{p.city}</span>
                                                     </div>

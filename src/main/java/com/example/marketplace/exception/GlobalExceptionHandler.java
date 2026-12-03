@@ -1,6 +1,7 @@
 package com.example.marketplace.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,6 +30,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleUserAlreadyExistsException(UserAlreadyExistsException e) {
         return Map.of("message", e.getMessage());
+    }
+
+    @ExceptionHandler(EmailVerificationException.class)
+    public ResponseEntity<Map<String, String>> handleEmailVerificationException(EmailVerificationException e) {
+        return ResponseEntity.status(e.getStatus()).body(Map.of("message", e.getMessage()));
     }
 
     @ExceptionHandler(BadCredentialsException.class)

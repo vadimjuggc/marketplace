@@ -2,6 +2,7 @@ import api, { API_URL } from './axios';
 
 export const authApi = {
     login: (data) => api.post('/auth/login', data),
+    sendVerificationCode: (data) => api.post('/auth/register/send-code', data),
     register: (data) => api.post('/auth/register', data),
 };
 

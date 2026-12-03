@@ -1,129 +1,343 @@
 import { useState } from 'react';
-import { X, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { useCart } from '../context/CartContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { orderApi, imageApi } from '../api/endpoints.js';
+import {
+    X,
+    Trash2,
+    ShoppingBag,
+    ArrowRight,
+    CheckCircle2,
+    AlertTriangle,
+    MapPin,
+} from 'lucide-react';
+import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { orderApi, imageApi } from '../api/endpoints';
+import { NO_PHOTO, formatPrice, isProductSold, extractErrorMessage } from '../utils/formatters';
 
-const NO_PHOTO =
-    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%2318181b'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2371717a' font-family='sans-serif' font-size='10'>НЕТ ФОТО</text></svg>";
-
-export default function CartModal({ isOpen, onClose, onPurchased, onOpenAuth }) {
+export default function CartModal({
+    isOpen,
+    onClose,
+    onPurchased,
+    onOpenAuth,
+    onSelectProduct,
+    onOpenOrders,
+}) {
     const { cart, removeFromCart, clearCart } = useCart();
     const { isAuthenticated } = useAuth();
+    const { toast } = useToast();
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [completedOrders, setCompletedOrders] = useState([]);
 
     if (!isOpen) return null;
 
-    const totalPrice = cart
-        .reduce((sum, item) => sum + Number(item.price || 0), 0)
-        .toFixed(2);
+    const availableItems = cart.filter((item) => !isProductSold(item));
+    const soldItems = cart.filter((item) => isProductSold(item));
+
+    const totalPrice = availableItems.reduce((sum, item) => sum + Number(item.price || 0), 0);
+
+    const handleClose = () => {
+        setCompletedOrders([]);
+        setError('');
+        onClose();
+    };
+
+    const handleRemoveSold = () => {
+        soldItems.forEach((item) => removeFromCart(item.id));
+        toast.info('Проданные товары удалены из корзины');
+    };
 
     const handleCheckout = async () => {
         if (!isAuthenticated) {
-            onClose();
+            handleClose();
             onOpenAuth();
+            return;
+        }
+
+        if (availableItems.length === 0) {
+            setError('В корзине нет доступных для покупки товаров');
             return;
         }
 
         setLoading(true);
         setError('');
 
-        try {
-            for (const item of cart) {
-                await orderApi.create(item.id);
+        const bought = [];
+        const failedMessages = [];
+
+        for (const item of availableItems) {
+            try {
+                const res = await orderApi.create(item.id);
+                bought.push(res.data);
+                removeFromCart(item.id);
+            } catch (err) {
+                failedMessages.push(`«${item.title}»: ${extractErrorMessage(err, 'не удалось оформить')}`);
             }
-            clearCart();
-            onPurchased();
-            onClose();
-        } catch (err) {
-            setError(err.response?.data?.message || 'Не удалось оформить часть заказов');
-            onPurchased();
-        } finally {
-            setLoading(false);
         }
+
+        if (bought.length > 0) {
+            setCompletedOrders(bought);
+            onPurchased(bought.map((o) => o.productId).filter(Boolean));
+            toast.success(
+                bought.length === 1
+                    ? 'Заказ успешно оформлен!'
+                    : `Оформлено заказов: ${bought.length}`
+            );
+        }
+
+        if (failedMessages.length > 0) {
+            setError(failedMessages.join(' • '));
+            onPurchased();
+        }
+
+        setLoading(false);
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div className="w-full max-w-lg border border-zinc-800 bg-zinc-950 p-6 rounded-2xl shadow-2xl flex flex-col max-h-[85vh]">
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                    <div className="flex items-center gap-2">
-                        <ShoppingBag size={20} className="text-white" />
-                        <h2 className="text-lg font-bold tracking-tight text-white uppercase">Корзина</h2>
-                        <span className="text-xs font-mono text-zinc-500">({cart.length})</span>
+        <div
+            onClick={handleClose}
+            className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-slide-in-right w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col"
+            >
+                <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-zinc-800/80 border border-white/[0.1] flex items-center justify-center text-zinc-200">
+                            <ShoppingBag size={17} />
+                        </div>
+                        <h2 className="text-lg font-bold tracking-tight text-white">Корзина</h2>
+                        {cart.length > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-white/[0.08] text-xs font-semibold text-zinc-200 tabular-nums">
+                                {cart.length}
+                            </span>
+                        )}
                     </div>
-                    <button onClick={onClose} className="text-zinc-400 hover:text-white transition cursor-pointer">
-                        <X size={20} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        {cart.length > 0 && completedOrders.length === 0 && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    clearCart();
+                                    toast.info('Корзина очищена');
+                                }}
+                                className="text-xs text-zinc-400 hover:text-red-400 transition cursor-pointer px-2 py-1"
+                            >
+                                Очистить
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={handleClose}
+                            className="btn-graphite p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
                 </div>
 
                 {error && (
-                    <div className="mt-4 p-3 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs">
+                    <div className="mt-4 p-3 rounded-xl bg-red-950/60 border border-red-700/70 text-red-200 text-xs leading-relaxed">
                         {error}
                     </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto py-4 space-y-3 min-h-[180px]">
-                    {cart.length === 0 ? (
-                        <div className="h-full flex flex-col items-center justify-center text-zinc-500 py-12">
-                            <ShoppingBag size={36} className="text-zinc-700 mb-2" />
-                            <p className="text-sm">Корзина пуста</p>
+                {completedOrders.length > 0 && cart.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-4">
+                        <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <CheckCircle2 size={28} />
                         </div>
-                    ) : (
-                        cart.map((item) => {
-                            const photo = item.previewImageId
-                                ? imageApi.getUrl(item.previewImageId)
-                                : NO_PHOTO;
+                        <div className="space-y-1">
+                            <h3 className="text-lg font-bold text-white">Заказ оформлен!</h3>
+                            <p className="text-xs text-zinc-400">
+                                Товары зарезервированы и добавлены в вашу историю покупок.
+                            </p>
+                        </div>
 
-                            return (
+                        <div className="w-full space-y-2 max-h-56 overflow-y-auto pt-2">
+                            {completedOrders.map((ord) => (
                                 <div
-                                    key={item.id}
-                                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:border-zinc-700 transition"
+                                    key={ord.orderId}
+                                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/[0.08] bg-[#16161b] text-left"
                                 >
-                                    <img
-                                        src={photo}
-                                        alt={item.title}
-                                        onError={(e) => {
-                                            e.currentTarget.onerror = null;
-                                            e.currentTarget.src = NO_PHOTO;
-                                        }}
-                                        className="w-14 h-14 object-cover rounded-lg bg-black flex-shrink-0"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                        <h4 className="text-sm font-semibold text-white truncate">{item.title}</h4>
-                                        <p className="text-xs text-zinc-400 font-mono mt-0.5">{item.city}</p>
-                                        <p className="text-sm font-bold text-white mt-1">{item.price} BYN</p>
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-white truncate">
+                                            {ord.productTitle}
+                                        </p>
+                                        <p className="text-xs text-zinc-400 tabular-nums">
+                                            Заказ №{ord.orderId}
+                                        </p>
                                     </div>
-                                    <button
-                                        onClick={() => removeFromCart(item.id)}
-                                        className="p-2 text-zinc-500 hover:text-red-400 transition cursor-pointer"
-                                        title="Удалить из корзины"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
+                                    <span className="text-sm font-bold text-emerald-300 whitespace-nowrap tabular-nums">
+                                        {formatPrice(ord.price)}
+                                    </span>
                                 </div>
-                            );
-                        })
-                    )}
-                </div>
-
-                {cart.length > 0 && (
-                    <div className="pt-4 border-t border-zinc-800 space-y-3">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-zinc-400">Итого к оплате</span>
-                            <span className="text-xl font-black text-white">{totalPrice} BYN</span>
+                            ))}
                         </div>
 
-                        <button
-                            onClick={handleCheckout}
-                            disabled={loading}
-                            className="w-full flex items-center justify-center gap-2 bg-white text-black font-semibold py-3 rounded-xl hover:bg-zinc-200 transition disabled:opacity-50 cursor-pointer"
-                        >
-                            <span>{loading ? 'Оформление...' : 'Купить всё'}</span>
-                            <ArrowRight size={16} />
-                        </button>
+                        <div className="w-full pt-3 space-y-2">
+                            {onOpenOrders && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        handleClose();
+                                        onOpenOrders();
+                                    }}
+                                    className="btn-sheen w-full bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 font-semibold text-sm py-3 rounded-xl hover:brightness-105 cursor-pointer"
+                                >
+                                    Перейти к моим заказам
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={handleClose}
+                                className="btn-graphite w-full border border-white/10 text-zinc-300 font-medium text-sm py-3 rounded-xl hover:text-white hover:border-zinc-500 cursor-pointer"
+                            >
+                                Продолжить покупки
+                            </button>
+                        </div>
                     </div>
+                ) : (
+                    <>
+                        {soldItems.length > 0 && (
+                            <div className="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2 text-xs text-amber-200">
+                                    <AlertTriangle size={15} className="text-amber-400 flex-shrink-0" />
+                                    <span>Некоторые товары уже проданы ({soldItems.length})</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleRemoveSold}
+                                    className="text-xs font-semibold text-amber-300 hover:text-white underline cursor-pointer flex-shrink-0"
+                                >
+                                    Убрать
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="flex-1 overflow-y-auto py-4 space-y-3">
+                            {cart.length === 0 ? (
+                                <div className="h-full flex flex-col items-center justify-center text-center text-zinc-400 px-6">
+                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-b from-zinc-800 to-zinc-900 border border-white/[0.08] flex items-center justify-center mb-3">
+                                        <ShoppingBag size={24} className="text-zinc-400" />
+                                    </div>
+                                    <p className="text-sm font-semibold text-zinc-200">Корзина пуста</p>
+                                    <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                        Добавляйте понравившиеся товары из каталога, чтобы оформить всё сразу.
+                                    </p>
+                                </div>
+                            ) : (
+                                cart.map((item) => {
+                                    const photo = item.previewImageId
+                                        ? imageApi.getUrl(item.previewImageId)
+                                        : NO_PHOTO;
+                                    const sold = isProductSold(item);
+
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            onClick={() => {
+                                                if (onSelectProduct) {
+                                                    handleClose();
+                                                    onSelectProduct(item);
+                                                }
+                                            }}
+                                            className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition cursor-pointer ${
+                                                sold
+                                                    ? 'border-amber-500/30 bg-[#141418]/40 opacity-70'
+                                                    : 'border-white/[0.08] bg-gradient-to-b from-[#1a1a20] to-[#121216] hover:border-zinc-500'
+                                            }`}
+                                        >
+                                            <img
+                                                src={photo}
+                                                alt={item.title}
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = NO_PHOTO;
+                                                }}
+                                                className="w-16 h-16 object-cover rounded-lg bg-black flex-shrink-0"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-sm font-semibold text-white truncate">
+                                                    {item.title}
+                                                </h4>
+                                                <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
+                                                    <span className="flex items-center gap-1 truncate">
+                                                        <MapPin size={11} className="text-zinc-500" />
+                                                        {item.city}
+                                                    </span>
+                                                    {item.sellerNickName && (
+                                                        <span className="text-zinc-500 truncate">
+                                                            · @{item.sellerNickName}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2 mt-1">
+                                                    <p className="text-sm font-bold text-white tabular-nums">
+                                                        {formatPrice(item.price)}
+                                                    </p>
+                                                    {sold && (
+                                                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                                                            Продан
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    removeFromCart(item.id);
+                                                    toast.info('Удалено из корзины', 1800);
+                                                }}
+                                                className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/30 transition cursor-pointer"
+                                                title="Удалить из корзины"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+
+                        {cart.length > 0 && (
+                            <div className="pt-4 border-t border-white/[0.08] space-y-3">
+                                <div className="space-y-1 text-xs text-zinc-400">
+                                    <div className="flex items-center justify-between">
+                                        <span>Доступно к покупке</span>
+                                        <span className="font-semibold text-zinc-200 tabular-nums">
+                                            {availableItems.length} шт.
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-sm pt-1">
+                                        <span className="text-zinc-300 font-medium">Итого к оплате</span>
+                                        <span className="text-xl font-black text-white tabular-nums">
+                                            {formatPrice(totalPrice)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleCheckout}
+                                    disabled={loading || availableItems.length === 0}
+                                    className="group btn-sheen w-full flex items-center justify-center gap-2 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 font-semibold py-3 rounded-xl hover:brightness-105 transition disabled:opacity-40 cursor-pointer shadow-[0_2px_18px_rgba(255,255,255,0.12)]"
+                                >
+                                    <span>
+                                        {loading
+                                            ? 'Оформление...'
+                                            : isAuthenticated
+                                                ? `Оформить заказ (${availableItems.length})`
+                                                : 'Войти и оформить'}
+                                    </span>
+                                    <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </div>

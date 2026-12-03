@@ -1,24 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Upload, Trash2, Pin, MapPin } from 'lucide-react';
+import { X, Upload, Trash2, Pin, MapPin, Sparkles } from 'lucide-react';
 import { productApi } from '../api/endpoints';
+import { useToast } from '../hooks/useToast';
+import { POPULAR_CITIES, extractErrorMessage } from '../utils/formatters';
 
 const MAX_IMAGES = 5;
-
-const POPULAR_CITIES = [
-    'Минск',
-    'Гродно',
-    'Брест',
-    'Витебск',
-    'Гомель',
-    'Могилев',
-    'Орша',
-    'Слоним',
-    'Барановичи',
-    'Пинск',
-    'Полоцк',
-    'Бобруйск',
-    'Солигорск',
-    'Новополоцк'
+const QUICK_TAGS = [
+    'Новое с биркой',
+    'Отличное состояние',
+    'Без дефектов',
+    'Торг уместен',
+    'Отправлю почтой / Европочтой',
 ];
 
 const INITIAL_FORM_DATA = {
@@ -29,22 +21,30 @@ const INITIAL_FORM_DATA = {
 };
 
 export default function CreateProductModal({ isOpen, onClose, onCreated }) {
+    const { toast } = useToast();
     const [formData, setFormData] = useState(INITIAL_FORM_DATA);
     const [imageFiles, setImageFiles] = useState([]);
     const [previews, setPreviews] = useState([]);
     const [coverIndex, setCoverIndex] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
     const [showCitySuggestions, setShowCitySuggestions] = useState(false);
     const cityWrapperRef = useRef(null);
 
+    const revokeAllPreviews = (urls) => {
+        urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+
     const resetForm = () => {
+        revokeAllPreviews(previews);
         setFormData(INITIAL_FORM_DATA);
         setImageFiles([]);
         setPreviews([]);
         setCoverIndex(0);
         setError('');
+        setIsDragging(false);
         setShowCitySuggestions(false);
     };
 
@@ -82,29 +82,40 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         c.toLowerCase().includes(formData.city.trim().toLowerCase())
     );
 
-    const handleImageChange = (e) => {
-        const files = Array.from(e.target.files);
-        if (!files.length) return;
+    const processIncomingFiles = (incoming) => {
+        const validImages = incoming.filter((f) => f.type.startsWith('image/'));
+        if (validImages.length !== incoming.length) {
+            setError('Допускаются только файлы изображений');
+        }
+        if (!validImages.length) return;
 
-        if (imageFiles.length + files.length > MAX_IMAGES) {
+        if (imageFiles.length + validImages.length > MAX_IMAGES) {
             setError(`Максимум можно загрузить ${MAX_IMAGES} фото`);
             return;
         }
 
         setError('');
-        const newFiles = [...imageFiles, ...files];
-        setImageFiles(newFiles);
+        setImageFiles((prev) => [...prev, ...validImages]);
+        setPreviews((prev) => [...prev, ...validImages.map((file) => URL.createObjectURL(file))]);
+    };
 
-        const newPreviews = files.map((file) => URL.createObjectURL(file));
-        setPreviews([...previews, ...newPreviews]);
+    const handleImageChange = (e) => {
+        const files = Array.from(e.target.files || []);
+        processIncomingFiles(files);
+        e.target.value = '';
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+        const files = Array.from(e.dataTransfer?.files || []);
+        processIncomingFiles(files);
     };
 
     const handleRemoveImage = (indexToRemove) => {
-        const updatedFiles = imageFiles.filter((_, idx) => idx !== indexToRemove);
-        const updatedPreviews = previews.filter((_, idx) => idx !== indexToRemove);
-
-        setImageFiles(updatedFiles);
-        setPreviews(updatedPreviews);
+        URL.revokeObjectURL(previews[indexToRemove]);
+        setImageFiles((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+        setPreviews((prev) => prev.filter((_, idx) => idx !== indexToRemove));
 
         if (coverIndex === indexToRemove) {
             setCoverIndex(0);
@@ -113,19 +124,34 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         }
     };
 
-    const handleSetCover = (index) => {
-        setCoverIndex(index);
+    const handleAddQuickTag = (tag) => {
+        setFormData((prev) => {
+            const current = prev.description.trim();
+            if (current.toLowerCase().includes(tag.toLowerCase())) return prev;
+            const nextDesc = current ? `${current}\n• ${tag}` : `• ${tag}`;
+            return { ...prev, description: nextDesc };
+        });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        const cleanTitle = formData.title.trim();
         const cleanCity = formData.city.trim();
+        const numericPrice = Number(formData.price);
+
+        if (cleanTitle.length < 2) {
+            setError('Название должно содержать минимум 2 символа');
+            return;
+        }
+        if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+            setError('Укажите корректную цену больше 0 BYN');
+            return;
+        }
         if (!cleanCity) {
             setError('Укажите город');
             return;
         }
-
         if (imageFiles.length === 0) {
             setError('Прикрепите хотя бы одну фотографию товара');
             return;
@@ -135,8 +161,8 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         setError('');
 
         const body = new FormData();
-        body.append('title', formData.title.trim());
-        if (formData.description) {
+        body.append('title', cleanTitle);
+        if (formData.description.trim()) {
             body.append('description', formData.description.trim());
         }
         body.append('price', formData.price);
@@ -152,66 +178,107 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
 
         try {
             await productApi.create(body);
+            toast.success('Объявление успешно опубликовано!');
             resetForm();
             onCreated();
             onClose();
         } catch (err) {
-            setError(err.response?.data?.message || 'Не удалось опубликовать товар');
+            setError(extractErrorMessage(err, 'Не удалось опубликовать товар'));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="w-full max-w-lg border border-zinc-800 bg-zinc-950 p-6 rounded-2xl shadow-2xl my-8">
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                    <h2 className="text-xl font-bold tracking-tight text-white uppercase">Разместить на Stash</h2>
-                    <button onClick={handleClose} className="text-zinc-400 hover:text-white transition cursor-pointer">
+        <div
+            onClick={handleClose}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-fade-scale-in w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl my-8"
+            >
+                <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+                    <div>
+                        <h2 className="text-xl font-bold tracking-tight text-white">
+                            Новое объявление
+                        </h2>
+                        <p className="text-xs text-zinc-400 mt-0.5">
+                            Добавьте фото и описание, чтобы быстрее найти покупателя
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleClose}
+                        className="btn-graphite p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                    >
                         <X size={20} />
                     </button>
                 </div>
 
                 {error && (
-                    <div className="mt-4 p-3 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-sm">
+                    <div className="mt-4 p-3 rounded-xl bg-red-950/60 border border-red-700/70 text-red-200 text-xs">
                         {error}
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                    <div>
-                        <div className="flex justify-between items-center mb-2">
-                            <label className="text-xs font-mono uppercase text-zinc-400">
-                                Фотографии ({imageFiles.length}/{MAX_IMAGES})
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                    {/* Photos with Drag & Drop */}
+                    <div
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            setIsDragging(true);
+                        }}
+                        onDragLeave={() => setIsDragging(false)}
+                        onDrop={handleDrop}
+                        className={`rounded-2xl p-3.5 border transition ${
+                            isDragging
+                                ? 'border-white/50 bg-zinc-800/50'
+                                : 'border-white/[0.08] bg-[#111115]'
+                        }`}
+                    >
+                        <div className="flex justify-between items-center mb-2.5">
+                            <label className="text-xs font-semibold text-zinc-200">
+                                Фотографии{' '}
+                                <span className="text-zinc-300 font-semibold tabular-nums ml-1">
+                                    {imageFiles.length} из {MAX_IMAGES}
+                                </span>
                             </label>
+                            <span className="text-xs text-zinc-400">
+                                Перетащите фото сюда
+                            </span>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-3 gap-2.5">
                             {previews.map((preview, idx) => {
                                 const isCover = coverIndex === idx;
 
                                 return (
                                     <div
                                         key={idx}
-                                        className={`relative aspect-square rounded-xl overflow-hidden border bg-zinc-900 group transition ${
-                                            isCover ? 'border-white' : 'border-zinc-800'
+                                        className={`relative aspect-square rounded-xl overflow-hidden border bg-[#08080a] group transition ${
+                                            isCover ? 'border-white ring-1 ring-white/40' : 'border-white/10'
                                         }`}
                                     >
-                                        <img src={preview} alt="Upload preview" className="w-full h-full object-cover" />
+                                        <img
+                                            src={preview}
+                                            alt="Upload preview"
+                                            className="w-full h-full object-cover"
+                                        />
 
                                         <button
                                             type="button"
-                                            onClick={() => handleSetCover(idx)}
+                                            onClick={() => setCoverIndex(idx)}
                                             title={isCover ? 'Главное фото' : 'Сделать обложкой'}
-                                            className={`absolute top-1 left-1 p-1 rounded-md transition flex items-center gap-1 cursor-pointer ${
+                                            className={`absolute top-1.5 left-1.5 px-1.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer ${
                                                 isCover
-                                                    ? 'bg-white text-black'
-                                                    : 'bg-black/60 text-zinc-400 hover:text-white hover:bg-black/90 opacity-70 group-hover:opacity-100'
+                                                    ? 'bg-white text-zinc-950 shadow'
+                                                    : 'bg-black/70 text-zinc-200 hover:text-white hover:bg-black opacity-85 group-hover:opacity-100'
                                             }`}
                                         >
-                                            <Pin size={13} className={isCover ? 'fill-black' : ''} />
+                                            <Pin size={12} className={isCover ? 'fill-zinc-950' : ''} />
                                             {isCover && (
-                                                <span className="text-[10px] font-medium pr-1 select-none">
+                                                <span className="text-xs font-medium pr-0.5 select-none">
                                                     Обложка
                                                 </span>
                                             )}
@@ -220,19 +287,19 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                                         <button
                                             type="button"
                                             onClick={() => handleRemoveImage(idx)}
-                                            className="absolute top-1 right-1 p-1 bg-black/70 hover:bg-red-600 rounded-md text-zinc-300 hover:text-white transition cursor-pointer opacity-70 group-hover:opacity-100"
+                                            className="absolute top-1.5 right-1.5 p-1.5 bg-black/75 hover:bg-red-600 rounded-lg text-zinc-200 hover:text-white transition cursor-pointer opacity-85 group-hover:opacity-100"
                                             title="Удалить фото"
                                         >
-                                            <Trash2 size={13} />
+                                            <Trash2 size={12} />
                                         </button>
                                     </div>
                                 );
                             })}
 
                             {imageFiles.length < MAX_IMAGES && (
-                                <div className="border border-dashed border-zinc-800 rounded-xl p-2 text-center hover:border-zinc-600 transition relative flex flex-col items-center justify-center aspect-square bg-zinc-900/50 cursor-pointer">
-                                    <Upload size={20} className="mb-1 text-zinc-500" />
-                                    <span className="text-[11px] text-zinc-400">+ Добавить</span>
+                                <div className="group border border-dashed border-zinc-700 rounded-xl p-2 text-center hover:border-zinc-400 hover:bg-white/[0.03] transition relative flex flex-col items-center justify-center aspect-square bg-[#15151a] cursor-pointer">
+                                    <Upload size={20} className="mb-1.5 text-zinc-300 transition-transform duration-200 group-hover:-translate-y-0.5" />
+                                    <span className="text-xs text-zinc-200 font-medium">+ Добавить</span>
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -246,33 +313,44 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">Название</label>
+                        <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-xs font-semibold text-zinc-300">Название товара</label>
+                            <span className="text-xs text-zinc-400 tabular-nums">
+                                {formData.title.length} / 100
+                            </span>
+                        </div>
                         <input
                             required
+                            maxLength={100}
                             type="text"
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500"
-                            placeholder="Введите название"
+                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
+                            placeholder="Например: Куртка Carhartt Detroit M"
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">Цена (BYN)</label>
+                            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                                Цена (BYN)
+                            </label>
                             <input
                                 required
                                 type="number"
+                                min="0.01"
                                 step="0.01"
                                 value={formData.price}
                                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                placeholder="Например 10.99"
+                                className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                placeholder="Например, 120"
                             />
                         </div>
 
                         <div className="relative" ref={cityWrapperRef}>
-                            <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">Город</label>
+                            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                                Город
+                            </label>
                             <div className="relative">
                                 <input
                                     required
@@ -280,25 +358,30 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                                     value={formData.city}
                                     onChange={handleCityChange}
                                     onFocus={() => setShowCitySuggestions(true)}
-                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500"
+                                    className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-9 pr-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
                                     placeholder="Введите город"
                                     autoComplete="off"
                                 />
-                                <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                                <MapPin
+                                    size={15}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
+                                />
                             </div>
 
                             {showCitySuggestions && filteredCities.length > 0 && (
-                                <div className="absolute left-0 right-0 top-full mt-1.5 bg-zinc-900 border border-zinc-800 rounded-xl shadow-xl overflow-hidden z-20 max-h-48 overflow-y-auto">
+                                <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#16161b] border border-white/[0.1] rounded-xl shadow-2xl overflow-hidden z-20 max-h-48 overflow-y-auto">
                                     {filteredCities.map((city) => (
                                         <button
                                             key={city}
                                             type="button"
                                             onClick={() => handleSelectCity(city)}
-                                            className="w-full text-left px-3.5 py-2 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800 transition flex items-center justify-between cursor-pointer"
+                                            className="w-full text-left px-3.5 py-2 text-xs text-zinc-200 hover:text-white hover:bg-white/[0.08] transition flex items-center justify-between cursor-pointer"
                                         >
                                             <span>{city}</span>
                                             {formData.city.toLowerCase() === city.toLowerCase() && (
-                                                <span className="text-[10px] text-zinc-500 font-mono">выбрано</span>
+                                                <span className="text-xs text-zinc-400 font-medium">
+                                                    выбрано
+                                                </span>
                                             )}
                                         </button>
                                     ))}
@@ -308,22 +391,41 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">Описание</label>
+                        <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-xs font-semibold text-zinc-300">Описание</label>
+                            <span className="text-xs text-zinc-400 tabular-nums">
+                                {formData.description.length} / 1000
+                            </span>
+                        </div>
                         <textarea
                             rows={3}
+                            maxLength={1000}
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 resize-none"
-                            placeholder="Состояние, замеры, нюансы..."
+                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition resize-none"
+                            placeholder="Состояние, замеры, комплектация, нюансы..."
                         />
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                            {QUICK_TAGS.map((tag) => (
+                                <button
+                                    key={tag}
+                                    type="button"
+                                    onClick={() => handleAddQuickTag(tag)}
+                                    className="btn-graphite inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#16161b] border border-white/[0.08] text-xs text-zinc-300 hover:text-white hover:border-zinc-500 cursor-pointer"
+                                >
+                                    <Sparkles size={11} className="text-zinc-400" />
+                                    <span>{tag}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-white text-black font-semibold py-3 rounded-xl hover:bg-zinc-200 transition disabled:opacity-50 mt-4 cursor-pointer"
+                        className="btn-sheen w-full bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 font-semibold py-3 rounded-xl hover:brightness-105 transition disabled:opacity-50 mt-2 cursor-pointer shadow-[0_2px_18px_rgba(255,255,255,0.12)]"
                     >
-                        {loading ? 'Публикация...' : 'Опубликовать'}
+                        {loading ? 'Публикация...' : 'Опубликовать объявление'}
                     </button>
                 </form>
             </div>

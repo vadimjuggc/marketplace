@@ -1,11 +1,11 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from './AuthContext';
-
-const CartContext = createContext(null);
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { isOwnProduct, isProductSold } from '../utils/formatters';
+import { CartContext } from './contexts';
 
 export const CartProvider = ({ children }) => {
     const { user } = useAuth();
-    const [cart, setCart] = useState(() => {
+    const [rawCart, setRawCart] = useState(() => {
         try {
             const saved = localStorage.getItem('stash_cart');
             return saved ? JSON.parse(saved) : [];
@@ -14,49 +14,56 @@ export const CartProvider = ({ children }) => {
         }
     });
 
-    useEffect(() => {
-        if (user?.nickName) {
-            setCart((prev) =>
-                prev.filter(
-                    (item) =>
-                        !item.sellerNickName ||
-                        item.sellerNickName.toLowerCase() !== user.nickName.toLowerCase()
-                )
-            );
-        }
-    }, [user?.nickName]);
+    const cart = useMemo(() => {
+        if (!user?.nickName) return rawCart;
+        return rawCart.filter((item) => !isOwnProduct(item, user));
+    }, [rawCart, user]);
 
     useEffect(() => {
-        localStorage.setItem('stash_cart', JSON.stringify(cart));
+        try {
+            localStorage.setItem('stash_cart', JSON.stringify(cart));
+        } catch {
+            // ignore storage errors
+        }
     }, [cart]);
 
-    const addToCart = (product) => {
-        if (
-            user?.nickName &&
-            product.sellerNickName &&
-            user.nickName.toLowerCase() === product.sellerNickName.toLowerCase()
-        ) {
-            return false;
-        }
+    const addToCart = useCallback(
+        (product) => {
+            if (!product?.id) return { ok: false, reason: 'invalid' };
+            if (isProductSold(product)) return { ok: false, reason: 'sold' };
+            if (isOwnProduct(product, user)) return { ok: false, reason: 'own' };
 
-        setCart((prev) => {
-            if (prev.some((item) => item.id === product.id)) return prev;
-            return [...prev, product];
-        });
-        return true;
-    };
+            let added = false;
+            setRawCart((prev) => {
+                if (prev.some((item) => item.id === product.id)) return prev;
+                added = true;
+                return [...prev, product];
+            });
+            return { ok: true, alreadyInCart: !added };
+        },
+        [user]
+    );
 
-    const removeFromCart = (productId) => {
-        setCart((prev) => prev.filter((item) => item.id !== productId));
-    };
+    const removeFromCart = useCallback((productId) => {
+        setRawCart((prev) => prev.filter((item) => item.id !== productId));
+    }, []);
 
-    const clearCart = () => {
-        setCart([]);
-    };
+    const clearCart = useCallback(() => {
+        setRawCart([]);
+    }, []);
 
-    const isInCart = (productId) => {
-        return cart.some((item) => item.id === productId);
-    };
+    const isInCart = useCallback(
+        (productId) => cart.some((item) => item.id === productId),
+        [cart]
+    );
+
+    const syncCartWithCatalog = useCallback((catalogProducts) => {
+        if (!Array.isArray(catalogProducts)) return;
+        const byId = new Map(catalogProducts.map((p) => [p.id, p]));
+        setRawCart((prev) =>
+            prev.map((item) => (byId.has(item.id) ? byId.get(item.id) : item))
+        );
+    }, []);
 
     return (
         <CartContext.Provider
@@ -66,6 +73,7 @@ export const CartProvider = ({ children }) => {
                 removeFromCart,
                 clearCart,
                 isInCart,
+                syncCartWithCatalog,
                 totalCount: cart.length,
             }}
         >
@@ -73,5 +81,3 @@ export const CartProvider = ({ children }) => {
         </CartContext.Provider>
     );
 };
-
-export const useCart = () => useContext(CartContext);
