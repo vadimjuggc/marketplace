@@ -1,4 +1,4 @@
-import api from './axios';
+import api, { API_URL } from './axios';
 
 export const authApi = {
     login: (data) => api.post('/auth/login', data),
@@ -29,5 +29,5 @@ export const userApi = {
 };
 
 export const imageApi = {
-    getUrl: (id) => `http://localhost:8080/api/images/${id}`,
+    getUrl: (id) => `${API_URL}/images/${id}`,
 };
