@@ -1,0 +1,76 @@
+import { AlertTriangle, X } from 'lucide-react';
+
+export default function ConfirmModal({
+    isOpen,
+    title = 'Подтвердите действие',
+    description,
+    confirmText = 'Подтвердить',
+    cancelText = 'Отмена',
+    danger = false,
+    loading = false,
+    onConfirm,
+    onCancel,
+}) {
+    if (!isOpen) return null;
+
+    return (
+        <div
+            onClick={onCancel}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-fade-scale-in w-full max-w-sm rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl"
+            >
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border ${
+                                danger
+                                    ? 'bg-red-500/10 border-red-500/25 text-red-400'
+                                    : 'bg-zinc-800 border-white/15 text-zinc-200'
+                            }`}
+                        >
+                            <AlertTriangle size={18} />
+                        </div>
+                        <h3 className="text-base font-semibold text-white">{title}</h3>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="text-zinc-400 hover:text-white transition cursor-pointer"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+
+                {description && (
+                    <p className="mt-3 text-sm text-zinc-400 leading-relaxed">{description}</p>
+                )}
+
+                <div className="mt-6 flex items-center justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        disabled={loading}
+                        className="btn-graphite px-4 py-2.5 rounded-xl border border-white/[0.08] bg-[#16161b] text-sm font-medium text-zinc-300 hover:text-white hover:border-zinc-500 cursor-pointer disabled:opacity-50"
+                    >
+                        {cancelText}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onConfirm}
+                        disabled={loading}
+                        className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer disabled:opacity-50 ${
+                            danger
+                                ? 'bg-red-600 text-white hover:bg-red-500'
+                                : 'btn-sheen bg-gradient-to-b from-white to-zinc-300 text-zinc-950'
+                        }`}
+                    >
+                        {loading ? 'Подождите...' : confirmText}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
