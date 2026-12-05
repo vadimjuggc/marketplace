@@ -1104,6 +1104,7 @@ export default function App() {
                                         onToggleCompare={handleToggleCompare}
                                         onClick={() => handleOpenProduct(p)}
                                         onSellerClick={(nick) => setSelectedSellerNick(nick)}
+                                        onOpenCart={() => setIsCartOpen(true)}
                                     />
                                 ))}
                             </div>
@@ -1118,6 +1119,7 @@ export default function App() {
                                         onToggleCompare={handleToggleCompare}
                                         onClick={() => handleOpenProduct(p)}
                                         onSellerClick={(nick) => setSelectedSellerNick(nick)}
+                                        onOpenCart={() => setIsCartOpen(true)}
                                     />
                                 ))}
                             </div>
@@ -1222,6 +1224,7 @@ export default function App() {
                 isOpen={isFavoritesOpen}
                 onClose={() => setIsFavoritesOpen(false)}
                 onSelectProduct={handleOpenProduct}
+                onOpenCart={() => setIsCartOpen(true)}
             />
 
             <CompareModal
@@ -1248,6 +1251,7 @@ export default function App() {
                 onClose={handleCloseProductDetail}
                 onPurchased={handlePurchased}
                 onOpenAuth={() => setIsAuthOpen(true)}
+                onOpenCart={() => setIsCartOpen(true)}
                 onSellerClick={(nick) => setSelectedSellerNick(nick)}
                 onSelectProduct={handleOpenProduct}
             />

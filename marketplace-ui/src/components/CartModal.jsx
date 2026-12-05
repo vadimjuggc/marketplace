@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
     X,
     Trash2,
@@ -29,19 +29,45 @@ export default function CartModal({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [completedOrders, setCompletedOrders] = useState([]);
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+        };
+    }, []);
+
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                setCompletedOrders([]);
+                setError('');
+                onClose();
+                if (typeof afterClose === 'function') afterClose();
+            }, 250);
+        },
+        [isClosing, onClose]
+    );
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') handleClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     const availableItems = cart.filter((item) => !isProductSold(item));
     const soldItems = cart.filter((item) => isProductSold(item));
 
     const totalPrice = availableItems.reduce((sum, item) => sum + Number(item.price || 0), 0);
-
-    const handleClose = () => {
-        setCompletedOrders([]);
-        setError('');
-        onClose();
-    };
 
     const handleRemoveSold = () => {
         soldItems.forEach((item) => removeFromCart(item.id));
@@ -50,8 +76,7 @@ export default function CartModal({
 
     const handleCheckout = async () => {
         if (!isAuthenticated) {
-            handleClose();
-            onOpenAuth();
+            handleClose(onOpenAuth);
             return;
         }
 
@@ -96,12 +121,16 @@ export default function CartModal({
 
     return (
         <div
-            onClick={handleClose}
-            className="animate-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+            onClick={() => handleClose()}
+            className={`${
+                isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+            } fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-drawer-in w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col"
+                className={`${
+                    isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
+                } w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -130,7 +159,7 @@ export default function CartModal({
                         )}
                         <button
                             type="button"
-                            onClick={handleClose}
+                            onClick={() => handleClose()}
                             className="btn-graphite p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                         >
                             <X size={20} />
@@ -181,10 +210,7 @@ export default function CartModal({
                             {onOpenOrders && (
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        handleClose();
-                                        onOpenOrders();
-                                    }}
+                                    onClick={() => handleClose(onOpenOrders)}
                                     className="btn-sheen w-full bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 font-semibold text-sm py-3 rounded-xl hover:brightness-105 cursor-pointer"
                                 >
                                     Перейти к моим заказам
@@ -192,7 +218,7 @@ export default function CartModal({
                             )}
                             <button
                                 type="button"
-                                onClick={handleClose}
+                                onClick={() => handleClose()}
                                 className="btn-graphite w-full border border-white/10 text-zinc-300 font-medium text-sm py-3 rounded-xl hover:text-white hover:border-zinc-500 cursor-pointer"
                             >
                                 Продолжить покупки
@@ -240,8 +266,7 @@ export default function CartModal({
                                             key={item.id}
                                             onClick={() => {
                                                 if (onSelectProduct) {
-                                                    handleClose();
-                                                    onSelectProduct(item);
+                                                    handleClose(() => onSelectProduct(item));
                                                 }
                                             }}
                                             className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition cursor-pointer ${

@@ -101,7 +101,6 @@ export default function SellerModal({
           })
         : null;
 
-    const sellerCities = [...new Set(allProducts.map((p) => p.city).filter(Boolean))];
     const initials = nickName.slice(0, 2).toUpperCase();
 
     const handleShareSeller = async () => {
@@ -191,13 +190,6 @@ export default function SellerModal({
                             <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#16161b] border border-white/[0.07] text-xs text-zinc-300 whitespace-nowrap">
                                 <Package size={14} className="text-zinc-400 flex-shrink-0" />
                                 <span className="tabular-nums">В продаже: {allProducts.length}</span>
-                            </div>
-
-                            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#16161b] border border-white/[0.07] text-xs text-zinc-300">
-                                <MapPin size={14} className="text-zinc-400 flex-shrink-0" />
-                                <span>
-                                    {sellerCities.length > 0 ? sellerCities.join(', ') : 'Город не указан'}
-                                </span>
                             </div>
                         </div>
 

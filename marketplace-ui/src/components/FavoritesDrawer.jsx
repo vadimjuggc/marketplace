@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Heart, Trash2, ShoppingBag, MapPin, Check } from 'lucide-react';
 import { imageApi } from '../api/endpoints';
 import { useFavorites } from '../hooks/useFavorites';
@@ -6,16 +7,51 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { NO_PHOTO, formatPrice, isOwnProduct, isProductSold } from '../utils/formatters';
 
-export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct }) {
+export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOpenCart }) {
     const { favorites, removeFavorite, clearFavorites } = useFavorites();
     const { addToCart, isInCart } = useCart();
     const { user } = useAuth();
     const { toast } = useToast();
 
-    if (!isOpen) return null;
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+        };
+    }, []);
+
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                onClose();
+                if (typeof afterClose === 'function') afterClose();
+            }, 250);
+        },
+        [isClosing, onClose]
+    );
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') handleClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     const handleMoveToCart = (e, product) => {
         e.stopPropagation();
+        if (isInCart(product.id)) {
+            if (onOpenCart) handleClose(onOpenCart);
+            return;
+        }
         const res = addToCart(product);
         if (res?.ok) {
             toast.success(`«${product.title}» добавлен в корзину`);
@@ -28,12 +64,16 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct }) {
 
     return (
         <div
-            onClick={onClose}
-            className="animate-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+            onClick={() => handleClose()}
+            className={`${
+                isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+            } fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-drawer-in w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col"
+                className={`${
+                    isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
+                } w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -62,7 +102,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct }) {
                         )}
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={() => handleClose()}
                             className="btn-graphite p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                         >
                             <X size={20} />
@@ -91,10 +131,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct }) {
                             return (
                                 <div
                                     key={item.id}
-                                    onClick={() => {
-                                        onClose();
-                                        onSelectProduct(item);
-                                    }}
+                                    onClick={() => handleClose(() => onSelectProduct(item))}
                                     className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a20] to-[#121216] hover:border-zinc-500 transition cursor-pointer"
                                 >
                                     <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-black flex-shrink-0">
@@ -132,10 +169,10 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct }) {
                                             <button
                                                 type="button"
                                                 onClick={(e) => handleMoveToCart(e, item)}
-                                                title={inCart ? 'В корзине' : 'В корзину'}
+                                                title={inCart ? 'Перейти в корзину' : 'В корзину'}
                                                 className={`btn-graphite p-2 rounded-lg border cursor-pointer ${
                                                     inCart
-                                                        ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                                                        ? 'border-emerald-400/70 bg-zinc-950/90 text-emerald-300'
                                                         : 'border-white/[0.08] bg-[#101014] text-zinc-300 hover:text-white hover:border-zinc-500'
                                                 }`}
                                             >

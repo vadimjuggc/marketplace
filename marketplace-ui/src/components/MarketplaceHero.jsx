@@ -13,28 +13,28 @@ const QUICK_PICKS = [
     {
         id: 'tech',
         title: 'Техника',
-        subtitle: 'Гаджеты и девайсы',
+        subtitle: 'Смартфоны и ПК',
         icon: Laptop,
         action: { category: 'tech' },
     },
     {
         id: 'clothing',
         title: 'Одежда',
-        subtitle: 'Винтаж и бренды',
+        subtitle: 'Куртки и вещи',
         icon: Shirt,
         action: { category: 'clothing' },
     },
     {
         id: 'shoes',
         title: 'Обувь',
-        subtitle: 'Кроссовки и пары',
+        subtitle: 'Кроссовки и кеды',
         icon: Footprints,
         action: { category: 'shoes' },
     },
     {
         id: 'budget',
         title: 'До 100 BYN',
-        subtitle: 'Выгодные находки',
+        subtitle: 'Выгодные цены',
         icon: Tag,
         action: { maxPrice: '100' },
     },
@@ -92,7 +92,7 @@ export default function MarketplaceHero({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:w-[410px] flex-shrink-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:w-[440px] flex-shrink-0">
                         {QUICK_PICKS.map((pick) => {
                             const Icon = pick.icon;
                             return (
@@ -100,24 +100,24 @@ export default function MarketplaceHero({
                                     key={pick.id}
                                     type="button"
                                     onClick={() => onQuickFilter(pick.action)}
-                                    className="group text-left p-3.5 rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.06] via-zinc-900/80 to-[#0b0b0e] hover:border-zinc-500/60 hover:from-white/[0.1] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40 active:scale-[0.98] cursor-pointer flex items-center justify-between gap-3"
+                                    className="group text-left p-3.5 rounded-2xl border border-white/[0.09] bg-[#16161b]/90 hover:bg-[#1d1d24] hover:border-zinc-500/60 transition-[background-color,border-color,box-shadow] duration-200 hover:shadow-lg hover:shadow-black/40 active:scale-[0.98] cursor-pointer flex items-center justify-between gap-2.5"
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-zinc-100 bg-gradient-to-b from-zinc-700/80 to-zinc-800/90 border border-white/[0.1] transition-transform duration-200 group-hover:scale-105">
+                                        <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-zinc-100 bg-zinc-800/90 border border-white/[0.1]">
                                             <Icon size={17} />
                                         </div>
                                         <div className="min-w-0">
-                                            <div className="text-sm font-semibold text-white truncate">
+                                            <div className="text-sm font-semibold text-white">
                                                 {pick.title}
                                             </div>
-                                            <div className="text-xs text-zinc-400 truncate">
+                                            <div className="text-xs text-zinc-400 whitespace-nowrap">
                                                 {pick.subtitle}
                                             </div>
                                         </div>
                                     </div>
                                     <ArrowRight
                                         size={15}
-                                        className="text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 flex-shrink-0"
+                                        className="text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-[color,transform] duration-200 flex-shrink-0"
                                     />
                                 </button>
                             );

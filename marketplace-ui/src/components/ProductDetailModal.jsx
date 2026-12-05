@@ -43,6 +43,7 @@ export default function ProductDetailModal({
     onClose,
     onPurchased,
     onOpenAuth,
+    onOpenCart,
     onSellerClick,
     onSelectProduct,
 }) {
@@ -57,9 +58,32 @@ export default function ProductDetailModal({
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                onClose();
+                if (afterClose) afterClose();
+            }, 180);
+        },
+        [isClosing, onClose],
+    );
 
     const images = useMemo(
         () =>
@@ -131,7 +155,7 @@ export default function ProductDetailModal({
                 if (lightboxOpen) {
                     closeLightbox();
                 } else {
-                    onClose();
+                    handleClose();
                 }
             }
             if (images.length > 1) {
@@ -142,9 +166,9 @@ export default function ProductDetailModal({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, onClose]);
+    }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, handleClose]);
 
-    if (!isOpen || !product) return null;
+    if ((!isOpen && !isClosing) || !product) return null;
 
     const isOwner = isOwnProduct(product, user);
     const activeImageId = images[activeImageIndex] || images[0];
@@ -155,8 +179,7 @@ export default function ProductDetailModal({
 
     const handleSellerClick = () => {
         if (product.sellerNickName && onSellerClick) {
-            onClose();
-            onSellerClick(product.sellerNickName);
+            handleClose(() => onSellerClick(product.sellerNickName));
         }
     };
 
@@ -182,6 +205,10 @@ export default function ProductDetailModal({
     };
 
     const handleAddToCart = () => {
+        if (alreadyInCart) {
+            handleClose(() => onOpenCart && onOpenCart());
+            return;
+        }
         const res = addToCart(product);
         if (res?.ok && !res.alreadyInCart) {
             toast.success(`«${product.title}» добавлен в корзину`);
@@ -190,8 +217,7 @@ export default function ProductDetailModal({
 
     const handleBuy = async () => {
         if (!isAuthenticated) {
-            onClose();
-            onOpenAuth();
+            handleClose(() => onOpenAuth());
             return;
         }
 
@@ -202,7 +228,7 @@ export default function ProductDetailModal({
             await orderApi.create(product.id);
             toast.success(`Вы купили «${product.title}»!`);
             onPurchased([product.id]);
-            onClose();
+            handleClose();
         } catch (err) {
             setError(extractErrorMessage(err, 'Не удалось оформить заказ'));
         } finally {
@@ -270,12 +296,12 @@ export default function ProductDetailModal({
     return (
         <>
             <div
-                onClick={onClose}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+                onClick={() => handleClose()}
+                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className="animate-fade-scale-in w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh]"
+                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh]`}
                 >
                     <div className="md:w-[52%] bg-[#09090c] flex flex-col justify-between p-4 border-b md:border-b-0 md:border-r border-white/[0.07]">
                         <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] aspect-square md:aspect-auto md:min-h-[420px] max-h-[480px]">
@@ -412,7 +438,7 @@ export default function ProductDetailModal({
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={onClose}
+                                        onClick={() => handleClose()}
                                         className="btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                                     >
                                         <X size={20} />
@@ -529,11 +555,11 @@ export default function ProductDetailModal({
                                     <button
                                         type="button"
                                         onClick={handleAddToCart}
-                                        disabled={alreadyInCart}
-                                        className={`btn-graphite w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm ${
+                                        title={alreadyInCart ? 'Перейти в корзину' : undefined}
+                                        className={`btn-graphite w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer ${
                                             alreadyInCart
-                                                ? 'bg-zinc-950/90 border border-emerald-400/70 text-emerald-300 cursor-default'
-                                                : 'border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500 cursor-pointer'
+                                                ? 'bg-zinc-950/90 border border-emerald-400/70 text-emerald-300 hover:border-emerald-300'
+                                                : 'border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500'
                                         }`}
                                     >
                                         {alreadyInCart ? (

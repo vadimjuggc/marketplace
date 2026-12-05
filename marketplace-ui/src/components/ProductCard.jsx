@@ -21,6 +21,7 @@ export default function ProductCard({
     onToggleCompare,
     onClick,
     onSellerClick,
+    onOpenCart,
 }) {
     const { user } = useAuth();
     const { addToCart, isInCart } = useCart();
@@ -63,7 +64,11 @@ export default function ProductCard({
     const handleQuickCart = (e) => {
         e.stopPropagation();
         if (inCart) {
-            toast.info('Товар уже в корзине', 2000);
+            if (onOpenCart) {
+                onOpenCart();
+            } else {
+                toast.info('Товар уже в корзине', 2000);
+            }
             return;
         }
         const res = addToCart(product);
@@ -184,7 +189,7 @@ export default function ProductCard({
                             <button
                                 type="button"
                                 onClick={handleQuickCart}
-                                title={inCart ? 'Уже в корзине' : 'В корзину'}
+                                title={inCart ? 'Перейти в корзину' : 'В корзину'}
                                 className={`btn-graphite p-2 rounded-xl border cursor-pointer ${
                                     inCart
                                         ? 'border-emerald-400/70 bg-zinc-950/90 text-emerald-300 shadow-md'
@@ -268,7 +273,7 @@ export default function ProductCard({
                     <button
                         type="button"
                         onClick={handleQuickCart}
-                        title={inCart ? 'В корзине' : 'Добавить в корзину'}
+                        title={inCart ? 'Перейти в корзину' : 'Добавить в корзину'}
                         className={`btn-graphite absolute bottom-2 right-2 h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border cursor-pointer shadow-lg ${
                             inCart
                                 ? 'bg-zinc-950/90 border-emerald-400/75 text-emerald-300 opacity-100'
