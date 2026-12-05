@@ -73,7 +73,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
                 onClick={(e) => e.stopPropagation()}
                 className={`${
                     isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
-                } w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col`}
+                } w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -132,9 +132,9 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
                                 <div
                                     key={item.id}
                                     onClick={() => handleClose(() => onSelectProduct(item))}
-                                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a20] to-[#121216] hover:border-zinc-500 transition cursor-pointer"
+                                    className="flex items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a20] to-[#121216] hover:border-zinc-500 transition cursor-pointer"
                                 >
-                                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-black flex-shrink-0">
+                                    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-black flex-shrink-0">
                                         <img
                                             src={photo}
                                             alt={item.title}

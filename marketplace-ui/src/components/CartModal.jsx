@@ -130,7 +130,7 @@ export default function CartModal({
                 onClick={(e) => e.stopPropagation()}
                 className={`${
                     isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
-                } w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-6 shadow-2xl flex flex-col`}
+                } w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -269,7 +269,7 @@ export default function CartModal({
                                                     handleClose(() => onSelectProduct(item));
                                                 }
                                             }}
-                                            className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition cursor-pointer ${
+                                            className={`flex items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl border transition cursor-pointer ${
                                                 sold
                                                     ? 'border-amber-500/30 bg-[#141418]/40 opacity-70'
                                                     : 'border-white/[0.08] bg-gradient-to-b from-[#1a1a20] to-[#121216] hover:border-zinc-500'
@@ -282,7 +282,7 @@ export default function CartModal({
                                                     e.currentTarget.onerror = null;
                                                     e.currentTarget.src = NO_PHOTO;
                                                 }}
-                                                className="w-16 h-16 object-cover rounded-lg bg-black flex-shrink-0"
+                                                className="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-lg bg-black flex-shrink-0"
                                             />
                                             <div className="flex-1 min-w-0">
                                                 <h4 className="text-sm font-semibold text-white truncate">

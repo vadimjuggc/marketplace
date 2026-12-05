@@ -83,9 +83,9 @@ export default function ProductCard({
         return (
             <div
                 onClick={onClick}
-                className="group relative flex items-center gap-4 border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/70 rounded-2xl p-3.5 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer"
+                className="group relative flex items-start sm:items-center gap-3 sm:gap-4 border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/70 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer"
             >
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0 transform-gpu">
+                <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0 transform-gpu">
                     <SmartImage
                         key={photo}
                         src={photo}
@@ -97,64 +97,65 @@ export default function ProductCard({
                         }`}
                     />
                     {photoCount > 1 && !isSold && (
-                        <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 text-xs font-medium text-zinc-200 tabular-nums">
-                            <Camera size={11} />
+                        <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-black/80 text-[11px] sm:text-xs font-medium text-zinc-200 tabular-nums">
+                            <Camera size={10} />
                             <span>{photoCount}</span>
                         </div>
                     )}
                     {isSold && (
                         <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
-                            <span className="text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-2.5 py-1 rounded-lg">
+                            <span className="text-[11px] sm:text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg">
                                 Продано
                             </span>
                         </div>
                     )}
                 </div>
 
-                <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {isNew && (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
-                                Новое
+                <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                    <div className="flex-1 min-w-0 space-y-1 sm:space-y-1.5">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            {isNew && (
+                                <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-[11px] sm:text-xs font-semibold text-emerald-300">
+                                    Новое
+                                </span>
+                            )}
+                            <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-zinc-100 transition truncate">
+                                {product.title}
+                            </h3>
+                        </div>
+
+                        <p className="text-xs text-zinc-400 line-clamp-1 sm:line-clamp-2 leading-relaxed">
+                            {product.description || 'Описание отсутствует'}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-zinc-400 pt-0.5">
+                            <span className="flex items-center gap-1">
+                                <MapPin size={11} className="text-zinc-500" />
+                                {product.city}
                             </span>
-                        )}
-                        <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-zinc-100 transition truncate">
-                            {product.title}
-                        </h3>
+                            <button
+                                type="button"
+                                onClick={handleSellerBadgeClick}
+                                className="flex items-center gap-1 hover:text-white transition cursor-pointer"
+                            >
+                                <User size={11} className="text-zinc-500" />
+                                <span>@{product.sellerNickName || 'seller'}</span>
+                            </button>
+                            {relTime && (
+                                <span className="hidden sm:flex items-center gap-1 text-zinc-500">
+                                    <Clock size={12} />
+                                    {relTime}
+                                </span>
+                            )}
+                        </div>
                     </div>
 
-                    <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-                        {product.description || 'Описание отсутствует'}
-                    </p>
+                    <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:self-stretch py-0.5 flex-shrink-0 gap-2">
+                        <div className="text-sm sm:text-lg font-bold text-white whitespace-nowrap tabular-nums">
+                            {formatPrice(product.price)}
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400 pt-0.5">
-                        <span className="flex items-center gap-1">
-                            <MapPin size={12} className="text-zinc-500" />
-                            {product.city}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={handleSellerBadgeClick}
-                            className="flex items-center gap-1 hover:text-white transition cursor-pointer"
-                        >
-                            <User size={12} className="text-zinc-500" />
-                            <span>@{product.sellerNickName || 'seller'}</span>
-                        </button>
-                        {relTime && (
-                            <span className="flex items-center gap-1 text-zinc-500">
-                                <Clock size={12} />
-                                {relTime}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                <div className="flex flex-col items-end justify-between self-stretch py-0.5 flex-shrink-0 gap-2">
-                    <div className="text-base sm:text-lg font-bold text-white whitespace-nowrap tabular-nums">
-                        {formatPrice(product.price)}
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5">
                         {onToggleCompare && !isSold && (
                             <button
                                 type="button"
@@ -201,6 +202,7 @@ export default function ProductCard({
                         )}
                     </div>
                 </div>
+                </div>
             </div>
         );
     }
@@ -208,9 +210,9 @@ export default function ProductCard({
     return (
         <div
             onClick={onClick}
-            className="group relative flex flex-col justify-between border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/75 rounded-2xl overflow-hidden p-3 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
+            className="group relative flex flex-col justify-between border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/75 rounded-xl sm:rounded-2xl overflow-hidden p-2.5 sm:p-3 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
         >
-            <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-3 relative transform-gpu">
+            <div className="aspect-square w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#121216] mb-2 sm:mb-3 relative transform-gpu">
                 <SmartImage
                     key={photo}
                     src={photo}
@@ -223,26 +225,26 @@ export default function ProductCard({
                 />
 
                 {isNew && (
-                    <div className="absolute top-2 left-2 z-10">
-                        <span className="px-2 py-0.5 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold shadow">
+                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10">
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-emerald-500 text-zinc-950 text-[11px] sm:text-xs font-bold shadow">
                             Новое
                         </span>
                     </div>
                 )}
 
-                <div className="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+                <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex items-center gap-1 sm:gap-1.5 z-10">
                     {onToggleCompare && !isSold && (
                         <button
                             type="button"
                             onClick={handleCompareClick}
                             title={isCompared ? 'Убрать из сравнения' : 'Сравнить'}
-                            className={`btn-graphite w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
+                            className={`btn-graphite w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
                                 isCompared
                                     ? 'bg-zinc-200 border-white text-zinc-950 opacity-100'
                                     : 'bg-black/70 border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                             }`}
                         >
-                            <Scale size={14} className="transition-transform duration-200 hover:rotate-12" />
+                            <Scale size={13} className="transition-transform duration-200 hover:rotate-12" />
                         </button>
                     )}
 
@@ -251,19 +253,19 @@ export default function ProductCard({
                             type="button"
                             onClick={handleToggleFavorite}
                             title={favorited ? 'Убрать из избранного' : 'В избранное'}
-                            className={`btn-graphite w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
+                            className={`btn-graphite w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
                                 favorited
                                     ? 'bg-zinc-950/85 border-rose-500/60 text-rose-400 opacity-100 shadow'
                                     : 'bg-black/70 border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                             }`}
                         >
-                            <Heart size={15} className={favorited ? 'fill-rose-400 animate-heart-pop' : ''} />
+                            <Heart size={14} className={favorited ? 'fill-rose-400 animate-heart-pop' : ''} />
                         </button>
                     )}
                 </div>
 
                 {photoCount > 1 && !isSold && (
-                    <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/80 border border-white/15 text-xs font-medium text-zinc-100 tabular-nums shadow">
+                    <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-black/80 border border-white/15 text-[11px] sm:text-xs font-medium text-zinc-100 tabular-nums shadow">
                         <Camera size={11} />
                         <span>{photoCount}</span>
                     </div>
@@ -274,7 +276,7 @@ export default function ProductCard({
                         type="button"
                         onClick={handleQuickCart}
                         title={inCart ? 'Перейти в корзину' : 'Добавить в корзину'}
-                        className={`btn-graphite absolute bottom-2 right-2 h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border cursor-pointer shadow-lg ${
+                        className={`btn-graphite absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg sm:rounded-xl flex items-center gap-1.5 text-xs font-semibold border cursor-pointer shadow-lg ${
                             inCart
                                 ? 'bg-zinc-950/90 border-emerald-400/75 text-emerald-300 opacity-100'
                                 : 'bg-gradient-to-b from-white to-zinc-200 border-white text-zinc-950 hover:brightness-105 opacity-100 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0'
@@ -286,24 +288,24 @@ export default function ProductCard({
                 )}
 
                 {isSold && (
-                    <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
-                        <span className="text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-3 py-1 rounded-lg shadow">
+                    <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-black/55 flex items-center justify-center">
+                        <span className="text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-2.5 sm:px-3 py-1 rounded-lg shadow">
                             Продано
                         </span>
                     </div>
                 )}
             </div>
 
-            <div className="space-y-1.5">
-                <div className="text-base font-extrabold text-white tracking-tight tabular-nums leading-tight">
+            <div className="space-y-1 sm:space-y-1.5">
+                <div className="text-sm sm:text-base font-extrabold text-white tracking-tight tabular-nums leading-tight">
                     {formatPrice(product.price)}
                 </div>
 
-                <h3 className="text-sm font-medium text-zinc-200 group-hover:text-white truncate leading-snug">
+                <h3 className="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white truncate leading-snug">
                     {product.title}
                 </h3>
 
-                <div className="flex items-center justify-between gap-2 text-xs text-zinc-400 pt-1">
+                <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-zinc-400 pt-0.5 sm:pt-1">
                     <div className="flex items-center gap-1 min-w-0">
                         <MapPin size={12} className="text-zinc-500 flex-shrink-0" />
                         <span className="truncate">{product.city}</span>

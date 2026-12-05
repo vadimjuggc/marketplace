@@ -220,11 +220,11 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     return (
         <div
             onClick={() => handleClose()}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl my-8`}
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl my-auto`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>
@@ -276,7 +276,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                             </span>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                             {previews.map((preview, idx) => {
                                 const isCover = coverIndex === idx;
 
@@ -356,7 +356,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                         <div>
                             <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                                 Цена (BYN)

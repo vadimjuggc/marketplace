@@ -154,11 +154,11 @@ export default function SellerModal({
     return (
         <div
             onClick={() => handleClose()}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl flex flex-col max-h-[88vh]`}
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl flex flex-col max-h-[90dvh]`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-3">
@@ -282,7 +282,7 @@ export default function SellerModal({
                                         : 'Ничего не найдено по вашему запросу'}
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                                     {filteredProducts.map((p) => {
                                         const photo = p.previewImageId
                                             ? imageApi.getUrl(p.previewImageId)
@@ -291,7 +291,7 @@ export default function SellerModal({
                                             <div
                                                 key={p.id}
                                                 onClick={() => onSelectProduct(p)}
-                                                className="group border border-white/[0.07] bg-gradient-to-b from-[#1a1a20] to-[#111115] hover:border-zinc-500 rounded-xl overflow-hidden p-2.5 transition cursor-pointer flex flex-col justify-between"
+                                                className="group border border-white/[0.07] bg-gradient-to-b from-[#1a1a20] to-[#111115] hover:border-zinc-500 rounded-xl overflow-hidden p-2 sm:p-2.5 transition cursor-pointer flex flex-col justify-between"
                                             >
                                                 <div className="aspect-square w-full rounded-lg overflow-hidden bg-black mb-2 relative transform-gpu">
                                                     <img

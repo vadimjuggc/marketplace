@@ -308,14 +308,23 @@ export default function ProductDetailModal({
         <>
             <div
                 onClick={() => handleClose()}
-                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4`}
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh]`}
+                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh]`}
                 >
-                    <div className="md:w-[52%] bg-[#09090c] flex flex-col justify-between p-4 border-b md:border-b-0 md:border-r border-white/[0.07]">
-                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] aspect-square md:aspect-auto md:min-h-[420px] max-h-[480px]">
+                    <button
+                        type="button"
+                        onClick={() => handleClose()}
+                        className="md:hidden btn-graphite absolute top-3 right-3 z-30 w-9 h-9 rounded-xl bg-black/75 border border-white/15 text-zinc-200 hover:text-white flex items-center justify-center backdrop-blur-md cursor-pointer"
+                        title="Закрыть"
+                    >
+                        <X size={18} />
+                    </button>
+
+                    <div className="md:w-[52%] bg-[#09090c] flex flex-col justify-between p-3 sm:p-4 border-b md:border-b-0 md:border-r border-white/[0.07] flex-shrink-0">
+                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] h-64 sm:h-80 md:h-auto md:min-h-[420px] max-h-[480px]">
                             {activeImageId && (
                                 <img
                                     src={mainImageUrl}
@@ -341,7 +350,7 @@ export default function ProductDetailModal({
                                     type="button"
                                     onClick={openLightbox}
                                     title="Приблизить фото"
-                                    className="btn-graphite z-20 absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-black/70 border border-white/15 text-zinc-200 hover:text-white hover:bg-black/90 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all duration-200 cursor-pointer"
+                                    className="btn-graphite z-20 absolute top-2.5 left-2.5 md:left-auto md:right-2.5 w-9 h-9 rounded-xl bg-black/70 border border-white/15 text-zinc-200 hover:text-white hover:bg-black/90 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all duration-200 cursor-pointer"
                                 >
                                     <Maximize2 size={15} />
                                 </button>
@@ -403,10 +412,10 @@ export default function ProductDetailModal({
                         )}
                     </div>
 
-                    <div className="md:w-[48%] p-6 flex flex-col justify-between overflow-y-auto">
+                    <div className="md:w-[48%] p-4 sm:p-6 flex flex-col justify-between md:overflow-y-auto">
                         <div>
                             <div className="flex items-center justify-between pb-3 border-b border-white/[0.07] gap-3">
-                                <span className="text-2xl font-black text-white tabular-nums">
+                                <span className="text-xl sm:text-2xl font-black text-white tabular-nums">
                                     {formatPrice(product.price)}
                                 </span>
 
@@ -450,7 +459,7 @@ export default function ProductDetailModal({
                                     <button
                                         type="button"
                                         onClick={() => handleClose()}
-                                        className="btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+                                        className="hidden md:inline-flex btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                                     >
                                         <X size={20} />
                                     </button>
@@ -518,7 +527,7 @@ export default function ProductDetailModal({
                                         <div className="text-xs font-semibold text-zinc-400 mb-2.5">
                                             Похожие объявления
                                         </div>
-                                        <div className="grid grid-cols-3 gap-2">
+                                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                                             {similarProducts.slice(0, 3).map((sim) => {
                                                 const simPhoto = sim.previewImageId
                                                     ? imageApi.getUrl(sim.previewImageId)
@@ -527,19 +536,19 @@ export default function ProductDetailModal({
                                                     <div
                                                         key={sim.id}
                                                         onClick={() => onSelectProduct && onSelectProduct(sim)}
-                                                        className="group rounded-xl border border-white/[0.07] bg-[#16161b] hover:border-zinc-500 p-1.5 transition cursor-pointer"
+                                                        className="group rounded-xl border border-white/[0.07] bg-[#16161b] hover:border-zinc-500 p-1 sm:p-1.5 transition cursor-pointer"
                                                     >
-                                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1.5">
+                                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1 sm:mb-1.5">
                                                             <SmartImage
                                                                 src={simPhoto}
                                                                 alt={sim.title}
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition"
                                                             />
                                                         </div>
-                                                        <p className="text-xs text-zinc-200 truncate font-medium">
+                                                        <p className="text-[11px] sm:text-xs text-zinc-200 truncate font-medium">
                                                             {sim.title}
                                                         </p>
-                                                        <p className="text-xs font-bold text-white tabular-nums">
+                                                        <p className="text-[11px] sm:text-xs font-bold text-white tabular-nums">
                                                             {formatPrice(sim.price)}
                                                         </p>
                                                     </div>
@@ -551,23 +560,23 @@ export default function ProductDetailModal({
                             </div>
                         </div>
 
-                        <div className="mt-6 pt-4 border-t border-white/[0.07] space-y-2">
+                        <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-white/[0.07] space-y-2">
                             {isSold ? (
-                                <div className="flex items-center justify-center gap-2 py-3 rounded-xl bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-medium text-sm">
+                                <div className="flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-medium text-xs sm:text-sm">
                                     <CheckCircle size={16} className="text-emerald-400" />
                                     Товар уже продан
                                 </div>
                             ) : isOwner ? (
-                                <div className="text-center py-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-zinc-300 text-sm font-medium">
+                                <div className="text-center py-2.5 sm:py-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-zinc-300 text-xs sm:text-sm font-medium">
                                     Это ваше объявление
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-2 gap-2.5">
+                                <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                                     <button
                                         type="button"
                                         onClick={handleAddToCart}
                                         title={alreadyInCart ? 'Перейти в корзину' : undefined}
-                                        className={`btn-graphite w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer ${
+                                        className={`btn-graphite w-full py-2.5 sm:py-3 rounded-xl font-semibold flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm cursor-pointer ${
                                             alreadyInCart
                                                 ? 'bg-zinc-950/90 border border-emerald-400/70 text-emerald-300 hover:border-emerald-300'
                                                 : 'border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500'
@@ -603,32 +612,32 @@ export default function ProductDetailModal({
             {(lightboxOpen || isLightboxClosing) && activeImageId && (
                 <div
                     onClick={closeLightbox}
-                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none`}
+                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-2.5 sm:p-4 select-none`}
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center justify-between gap-3 z-20"
+                        className="flex items-center justify-between gap-2 sm:gap-3 z-20"
                     >
-                        <div className="text-xs font-medium text-zinc-300 tabular-nums px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/10">
-                            {images.length > 1 ? `${activeImageIndex + 1} / ${images.length}` : 'Просмотр фото'}
+                        <div className="text-[11px] sm:text-xs font-medium text-zinc-300 tabular-nums px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/10 whitespace-nowrap">
+                            {images.length > 1 ? `${activeImageIndex + 1} / ${images.length}` : 'Фото'}
                         </div>
 
-                        <div className="flex items-center gap-1.5 bg-zinc-900/90 border border-white/15 rounded-xl p-1">
+                        <div className="flex items-center gap-0.5 sm:gap-1.5 bg-zinc-900/90 border border-white/15 rounded-xl p-1">
                             <button
                                 type="button"
                                 onClick={() => handleZoomStep(-0.5)}
                                 disabled={zoom <= 1}
                                 title="Уменьшить"
-                                className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
+                                className="p-1.5 sm:p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
                             >
-                                <ZoomOut size={17} />
+                                <ZoomOut size={16} />
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => (zoom > 1 ? resetZoom() : setZoom(2.2))}
                                 title="Сбросить или приблизить"
-                                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white hover:bg-white/10 transition cursor-pointer tabular-nums min-w-[54px]"
+                                className="px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-zinc-200 hover:text-white hover:bg-white/10 transition cursor-pointer tabular-nums min-w-[44px] sm:min-w-[54px]"
                             >
                                 {Math.round(zoom * 100)}%
                             </button>
@@ -638,9 +647,9 @@ export default function ProductDetailModal({
                                 onClick={() => handleZoomStep(0.5)}
                                 disabled={zoom >= 4}
                                 title="Приблизить"
-                                className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
+                                className="p-1.5 sm:p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
                             >
-                                <ZoomIn size={17} />
+                                <ZoomIn size={16} />
                             </button>
 
                             {zoom > 1 && (
@@ -648,7 +657,7 @@ export default function ProductDetailModal({
                                     type="button"
                                     onClick={resetZoom}
                                     title="Сбросить масштаб"
-                                    className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                                    className="p-1.5 sm:p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
                                 >
                                     <RotateCcw size={15} />
                                 </button>
@@ -658,9 +667,9 @@ export default function ProductDetailModal({
                         <button
                             type="button"
                             onClick={closeLightbox}
-                            className="btn-graphite p-2.5 rounded-xl bg-zinc-900 border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
+                            className="btn-graphite p-2 sm:p-2.5 rounded-xl bg-zinc-900 border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </button>
                     </div>
 
@@ -728,7 +737,7 @@ export default function ProductDetailModal({
                                         key={id}
                                         type="button"
                                         onClick={() => selectImageIndex(idx)}
-                                        className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
+                                        className={`w-11 h-11 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
                                             activeImageIndex === idx
                                                 ? 'border-white opacity-100 scale-105'
                                                 : 'border-white/15 opacity-50 hover:opacity-90'
@@ -743,7 +752,7 @@ export default function ProductDetailModal({
                                 ))}
                             </div>
                         )}
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-[11px] sm:text-xs text-zinc-500 text-center">
                             {zoom > 1
                                 ? 'Перетаскивайте фото мышкой · Нажмите для сброса'
                                 : 'Нажмите на фото или прокрутите колесо мыши для приближения'}

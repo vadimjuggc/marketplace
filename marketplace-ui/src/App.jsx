@@ -483,14 +483,14 @@ export default function App() {
             ) : (
                 <div className={`${isCatalogClosing ? 'animate-view-out' : 'animate-view-in'} flex flex-col flex-1`}>
                     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0a0d]/85 backdrop-blur-md">
-                        <div className="max-w-7xl mx-auto px-4 py-3 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-5 md:flex-1 min-w-0">
+                        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+                            <div className="flex items-center gap-4 md:gap-5 md:flex-1 min-w-0">
                                 <span
                                     onClick={() => {
                                         handleResetAllFilters();
                                         window.scrollTo({ top: 0, behavior: 'smooth' });
                                     }}
-                                    className="group text-2xl font-black tracking-tighter text-white cursor-pointer select-none flex-shrink-0 transition-opacity hover:opacity-90"
+                                    className="group text-xl sm:text-2xl font-black tracking-tighter text-white cursor-pointer select-none flex-shrink-0 transition-opacity hover:opacity-90"
                                 >
                                     STASH
                                     <span className="text-zinc-500 group-hover:text-zinc-200 transition-colors">
@@ -563,12 +563,11 @@ export default function App() {
                                 </div>
                             </div>
 
-                            {/* Header Actions */}
-                            <div className="flex items-center gap-2 sm:gap-2.5">
+                            <div className="flex items-center gap-1.5 sm:gap-2.5">
                                 <button
                                     type="button"
                                     onClick={() => setIsFavoritesOpen(true)}
-                                    className="group btn-graphite relative p-2.5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
+                                    className="group btn-graphite relative p-2 sm:p-2.5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
                                     title="Избранное"
                                 >
                                     <Heart
@@ -578,7 +577,7 @@ export default function App() {
                                         }`}
                                     />
                                     {favoritesCount > 0 && (
-                                        <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white font-semibold text-xs min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
+                                        <span className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-rose-500 text-white font-semibold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
                                             {favoritesCount}
                                         </span>
                                     )}
@@ -587,7 +586,7 @@ export default function App() {
                                 <button
                                     type="button"
                                     onClick={() => setIsCartOpen(true)}
-                                    className="group btn-graphite relative p-2.5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
+                                    className="group btn-graphite relative p-2 sm:p-2.5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
                                     title="Корзина"
                                 >
                                     <ShoppingBag
@@ -595,7 +594,7 @@ export default function App() {
                                         className="transition-transform duration-200 group-hover:-translate-y-0.5"
                                     />
                                     {totalCount > 0 && (
-                                        <span className="absolute -top-1.5 -right-1.5 bg-gradient-to-b from-white to-zinc-300 text-zinc-950 font-bold text-xs min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
+                                        <span className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-gradient-to-b from-white to-zinc-300 text-zinc-950 font-bold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
                                             {totalCount}
                                         </span>
                                     )}
@@ -604,7 +603,7 @@ export default function App() {
                                 <button
                                     type="button"
                                     onClick={() => (isAuthenticated ? setIsCreateOpen(true) : setIsAuthOpen(true))}
-                                    className="group btn-sheen flex items-center gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:brightness-105 shadow-[0_2px_16px_rgba(255,255,255,0.12)] cursor-pointer"
+                                    className="group btn-sheen flex items-center gap-1 sm:gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:brightness-105 shadow-[0_2px_16px_rgba(255,255,255,0.12)] cursor-pointer whitespace-nowrap"
                                 >
                                     <Plus size={16} className="transition-transform duration-300 group-hover:rotate-90" />
                                     <span className="hidden sm:inline">Подать объявление</span>
@@ -612,14 +611,15 @@ export default function App() {
                                 </button>
 
                                 {isAuthenticated ? (
-                                    <div className="flex items-center gap-1.5 border-l border-white/[0.08] pl-2 sm:pl-3">
+                                    <div className="flex items-center gap-1 sm:gap-1.5 border-l border-white/[0.08] pl-1.5 sm:pl-3">
                                         <button
                                             type="button"
                                             onClick={() => openProfile('products')}
-                                            className="btn-graphite flex items-center gap-1.5 border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white hover:border-zinc-600 cursor-pointer"
+                                            className="btn-graphite flex items-center gap-1.5 border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] p-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-white hover:border-zinc-600 cursor-pointer"
+                                            title={`Профиль @${user?.nickName || ''}`}
                                         >
-                                            <User size={15} className="text-zinc-300" />
-                                            <span className="max-w-[90px] sm:max-w-none truncate">
+                                            <User size={16} className="text-zinc-300" />
+                                            <span className="hidden min-[420px]:inline max-w-[72px] sm:max-w-none truncate">
                                                 @{user?.nickName}
                                             </span>
                                         </button>
@@ -629,7 +629,7 @@ export default function App() {
                                                 logout();
                                                 toast.info('Вы вышли из аккаунта');
                                             }}
-                                            className="btn-graphite p-2 text-zinc-400 hover:text-white cursor-pointer"
+                                            className="btn-graphite p-1.5 sm:p-2 text-zinc-400 hover:text-white cursor-pointer"
                                             title="Выйти"
                                         >
                                             <LogOut size={17} />
@@ -639,21 +639,20 @@ export default function App() {
                                     <button
                                         type="button"
                                         onClick={() => setIsAuthOpen(true)}
-                                        className="btn-graphite border border-white/[0.1] bg-gradient-to-b from-[#1a1a1f] to-[#111114] px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-200 hover:text-white hover:border-zinc-600 cursor-pointer"
+                                        className="btn-graphite border border-white/[0.1] bg-gradient-to-b from-[#1a1a1f] to-[#111114] px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-200 hover:text-white hover:border-zinc-600 cursor-pointer whitespace-nowrap"
                                     >
                                         Войти
                                     </button>
                                 )}
                             </div>
 
-                            {/* Mobile Search Bar */}
                             <form onSubmit={handleSearchSubmit} className="w-full md:hidden relative flex items-center">
                                 <input
                                     type="text"
                                     placeholder="Поиск по каталогу..."
                                     value={keyword}
                                     onChange={(e) => setKeyword(e.target.value)}
-                                    className="w-full bg-gradient-to-b from-[#16161a] to-[#111114] border border-white/[0.08] rounded-xl pl-10 pr-9 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                                    className="w-full bg-gradient-to-b from-[#16161a] to-[#111114] border border-white/[0.08] rounded-xl pl-9 pr-9 py-2 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
                                 />
                                 <button
                                     type="submit"
@@ -674,8 +673,7 @@ export default function App() {
                         </div>
                     </header>
 
-                    {/* Main Content */}
-                    <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8 flex-1 w-full">
+                    <main className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-8 flex-1 w-full">
                         {!heroDismissed && !hasActiveFilters && (
                             <MarketplaceHero
                                 onCreateClick={() => (isAuthenticated ? setIsCreateOpen(true) : setIsAuthOpen(true))}
@@ -689,13 +687,12 @@ export default function App() {
                             />
                         )}
 
-                        {/* Compact Single-Line Toolbar (Filters are hidden by default until clicked) */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3.5 sm:pb-4 border-b border-white/[0.08]">
                             <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setShowFiltersPanel((prev) => !prev)}
-                                    className={`group btn-graphite inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium cursor-pointer ${
+                                    className={`group btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer ${
                                         showFiltersPanel || activeFilterCount > 0
                                             ? 'border-zinc-500/70 bg-gradient-to-b from-zinc-800 to-zinc-900 text-white shadow-sm'
                                             : 'border-white/[0.09] bg-gradient-to-b from-[#17171c] to-[#101014] text-zinc-200 hover:text-white hover:border-zinc-600'
@@ -781,22 +778,23 @@ export default function App() {
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-2 ml-auto">
+                            <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
                                 {compareItems.length > 0 && (
                                     <button
                                         type="button"
                                         onClick={() => setIsCompareOpen(true)}
-                                        className="group btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-500/60 bg-gradient-to-b from-zinc-800 to-zinc-900 text-xs sm:text-sm font-semibold text-white hover:border-zinc-400 cursor-pointer tabular-nums"
+                                        className="group btn-graphite inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-zinc-500/60 bg-gradient-to-b from-zinc-800 to-zinc-900 text-xs sm:text-sm font-semibold text-white hover:border-zinc-400 cursor-pointer tabular-nums"
                                     >
-                                        <Scale size={15} className="transition-transform duration-200 group-hover:rotate-12" />
-                                        <span>Сравнить ({compareItems.length})</span>
+                                        <Scale size={14} className="transition-transform duration-200 group-hover:rotate-12" />
+                                        <span className="hidden min-[390px]:inline">Сравнить</span>
+                                        <span>({compareItems.length})</span>
                                     </button>
                                 )}
 
                                 <select
                                     value={sortBy}
                                     onChange={(e) => setSortBy(e.target.value)}
-                                    className="bg-gradient-to-b from-[#17171c] to-[#101014] border border-white/[0.09] hover:border-zinc-600 text-xs sm:text-sm text-zinc-200 rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer transition"
+                                    className="bg-gradient-to-b from-[#17171c] to-[#101014] border border-white/[0.09] hover:border-zinc-600 text-xs sm:text-sm text-zinc-200 rounded-xl px-2.5 sm:px-3 py-2 sm:py-2.5 max-w-[136px] sm:max-w-none focus:outline-none cursor-pointer transition"
                                 >
                                     <option value="newest" className="bg-zinc-900">Сначала новые</option>
                                     <option value="oldest" className="bg-zinc-900">Сначала старые</option>
@@ -833,13 +831,11 @@ export default function App() {
                             </div>
                         </div>
 
-                        {/* Collapsible Filters Panel (Categories, Cities, Price, Toggles) */}
                         {showFiltersPanel && (
-                            <div className="animate-fade-scale-in mt-4 p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 shadow-2xl space-y-5">
-                                {/* Categories */}
+                            <div className="animate-fade-scale-in mt-3.5 sm:mt-4 p-3.5 sm:p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 shadow-2xl space-y-4 sm:space-y-5">
                                 <div>
-                                    <div className="text-xs font-semibold text-zinc-300 mb-2.5">Категория</div>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Категория</div>
+                                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                         {CATEGORIES.map((cat) => {
                                             const count = categoryCounts[cat.id] ?? 0;
                                             const active = category === cat.id;
@@ -848,7 +844,7 @@ export default function App() {
                                                     key={cat.id}
                                                     type="button"
                                                     onClick={() => setCategory(cat.id)}
-                                                    className={`btn-graphite inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
+                                                    className={`btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
                                                         active
                                                             ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
                                                             : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
@@ -872,10 +868,9 @@ export default function App() {
                                     </div>
                                 </div>
 
-                                {/* Cities */}
                                 <div>
-                                    <div className="text-xs font-semibold text-zinc-300 mb-2.5">Город</div>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Город</div>
+                                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                         {availableCities.map((c) => {
                                             const active = city === c;
                                             return (
@@ -883,7 +878,7 @@ export default function App() {
                                                     key={c || 'all'}
                                                     type="button"
                                                     onClick={() => handleSelectCity(c)}
-                                                    className={`btn-graphite px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
+                                                    className={`btn-graphite px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
                                                         active
                                                             ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
                                                             : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
@@ -1110,7 +1105,7 @@ export default function App() {
                                 </div>
                             </div>
                         ) : viewMode === 'list' ? (
-                            <div className="space-y-3 mt-5">
+                            <div className="space-y-2.5 sm:space-y-3 mt-4 sm:mt-5">
                                 {filteredProducts.map((p) => (
                                     <ProductCard
                                         key={p.id}
@@ -1125,7 +1120,7 @@ export default function App() {
                                 ))}
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-5">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 mt-4 sm:mt-5">
                                 {filteredProducts.map((p) => (
                                     <ProductCard
                                         key={p.id}

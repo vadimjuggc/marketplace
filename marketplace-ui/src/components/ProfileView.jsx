@@ -196,19 +196,20 @@ export default function ProfileView({
         <div
             className={`${
                 isClosing ? 'animate-view-out' : 'animate-view-in'
-            } min-h-screen text-zinc-100 p-4 md:p-8 max-w-6xl mx-auto w-full`}
+            } min-h-screen text-zinc-100 p-3 sm:p-4 md:p-8 max-w-6xl mx-auto w-full`}
         >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-4 sm:pb-5 border-b border-white/[0.08]">
                 <button
                     type="button"
                     onClick={handleBack}
-                    className="group flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer"
+                    className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer"
                 >
                     <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-1" />
-                    <span>Назад в каталог</span>
+                    <span className="hidden sm:inline">Назад в каталог</span>
+                    <span className="sm:hidden">Каталог</span>
                 </button>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
                     <button
                         type="button"
                         onClick={handleRefresh}
@@ -223,56 +224,62 @@ export default function ProfileView({
                         <button
                             type="button"
                             onClick={onOpenCreate}
-                            className="group btn-sheen flex items-center gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-3.5 py-2 rounded-xl text-xs font-semibold hover:brightness-105 cursor-pointer shadow-[0_2px_14px_rgba(255,255,255,0.12)]"
+                            className="group btn-sheen flex items-center gap-1 sm:gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold hover:brightness-105 cursor-pointer shadow-[0_2px_14px_rgba(255,255,255,0.12)] whitespace-nowrap"
                         >
                             <Plus size={15} className="transition-transform duration-300 group-hover:rotate-90" />
-                            <span>Новое объявление</span>
+                            <span className="hidden sm:inline">Новое объявление</span>
+                            <span className="sm:hidden">Продать</span>
                         </button>
                     )}
 
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#15151a] border border-white/[0.08]">
-                        <div className="w-6 h-6 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300">
+                    <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#15151a] border border-white/[0.08]">
+                        <div className="w-6 h-6 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 flex-shrink-0">
                             <User size={13} />
                         </div>
-                        <span className="text-sm font-semibold text-white">@{user?.nickName}</span>
+                        <span className="text-xs sm:text-sm font-semibold text-white max-w-[90px] sm:max-w-none truncate">
+                            @{user?.nickName}
+                        </span>
                     </div>
                 </div>
             </div>
 
-            {/* KPI Dashboard */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
-                <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-4">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4 sm:mt-6">
+                <div className="rounded-xl sm:rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-3 sm:p-4">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400 gap-1">
                         <span>Активные товары</span>
-                        <Package size={15} className="text-zinc-400" />
+                        <Package size={14} className="text-zinc-400 flex-shrink-0" />
                     </div>
-                    <div className="text-2xl font-black text-white mt-1.5 tabular-nums">{stats.activeCount}</div>
+                    <div className="text-xl sm:text-2xl font-black text-white mt-1 sm:mt-1.5 tabular-nums">
+                        {stats.activeCount}
+                    </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-4">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="rounded-xl sm:rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-3 sm:p-4">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400 gap-1">
                         <span>Продано товаров</span>
-                        <CheckCircle2 size={15} className="text-emerald-400" />
+                        <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0" />
                     </div>
-                    <div className="text-2xl font-black text-white mt-1.5 tabular-nums">{stats.soldCount}</div>
+                    <div className="text-xl sm:text-2xl font-black text-white mt-1 sm:mt-1.5 tabular-nums">
+                        {stats.soldCount}
+                    </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-4">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="rounded-xl sm:rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-3 sm:p-4">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400 gap-1">
                         <span>Выручка</span>
-                        <TrendingUp size={15} className="text-emerald-400" />
+                        <TrendingUp size={14} className="text-emerald-400 flex-shrink-0" />
                     </div>
-                    <div className="text-2xl font-black text-white mt-1.5 truncate tabular-nums">
+                    <div className="text-lg sm:text-2xl font-black text-white mt-1 sm:mt-1.5 truncate tabular-nums">
                         {formatPrice(stats.revenue)}
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-4">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="rounded-xl sm:rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-3 sm:p-4">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400 gap-1">
                         <span>Мои покупки ({stats.ordersCount})</span>
-                        <ShoppingBag size={15} className="text-zinc-300" />
+                        <ShoppingBag size={14} className="text-zinc-300 flex-shrink-0" />
                     </div>
-                    <div className="text-2xl font-black text-white mt-1.5 truncate tabular-nums">
+                    <div className="text-lg sm:text-2xl font-black text-white mt-1 sm:mt-1.5 truncate tabular-nums">
                         {formatPrice(stats.spent)}
                     </div>
                 </div>
@@ -369,7 +376,7 @@ export default function ProfileView({
                             )}
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
                             {visibleProducts.map((p) => {
                                 const photo = p.previewImageId ? imageApi.getUrl(p.previewImageId) : NO_PHOTO;
                                 const isSold = isProductSold(p);
@@ -378,7 +385,7 @@ export default function ProfileView({
                                     <div
                                         key={p.id}
                                         onClick={() => onSelectProduct(p)}
-                                        className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
+                                        className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
                                     >
                                         <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                             <SmartImage
@@ -511,7 +518,7 @@ export default function ProfileView({
                         В избранном пока нет товаров
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
                         {favorites.map((p) => {
                             const photo = p.previewImageId ? imageApi.getUrl(p.previewImageId) : NO_PHOTO;
                             const isSold = isProductSold(p);
@@ -519,7 +526,7 @@ export default function ProfileView({
                                 <div
                                     key={p.id}
                                     onClick={() => onSelectProduct(p)}
-                                    className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
+                                    className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
                                 >
                                     <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                         <SmartImage

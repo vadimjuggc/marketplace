@@ -74,11 +74,11 @@ export default function CompareModal({
     return (
         <div
             onClick={() => handleClose()}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl flex flex-col max-h-[88vh]`}
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 shadow-2xl flex flex-col max-h-[90dvh]`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -122,7 +122,7 @@ export default function CompareModal({
                         <table className="w-full text-left border-collapse min-w-[540px]">
                             <thead>
                                 <tr className="border-b border-white/[0.08] bg-[#16161b]/80">
-                                    <th className="p-3.5 text-xs font-semibold text-zinc-400 w-32 align-top">
+                                    <th className="p-2.5 sm:p-3.5 text-xs font-semibold text-zinc-400 w-24 sm:w-32 align-top sticky left-0 z-10 bg-[#15151a]">
                                         Товар
                                     </th>
                                     {items.map((item) => {
@@ -132,7 +132,7 @@ export default function CompareModal({
                                         return (
                                             <th
                                                 key={item.id}
-                                                className="p-3.5 align-top border-l border-white/[0.06] min-w-[160px]"
+                                                className="p-2.5 sm:p-3.5 align-top border-l border-white/[0.06] min-w-[140px] sm:min-w-[160px]"
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div

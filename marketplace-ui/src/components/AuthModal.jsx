@@ -178,11 +178,11 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     return (
         <div
             onClick={handleClose}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl`}
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92dvh] overflow-y-auto`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>

@@ -6,11 +6,11 @@ export default function Footer({ onOpenTerms, onOpenCreate }) {
     };
 
     return (
-        <footer className="border-t border-white/[0.07] bg-gradient-to-b from-[#0b0b0e] to-[#070709] mt-16">
-            <div className="max-w-7xl mx-auto px-4 py-8">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/[0.06]">
+        <footer className="border-t border-white/[0.07] bg-gradient-to-b from-[#0b0b0e] to-[#070709] mt-10 sm:mt-16">
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 pb-5 sm:pb-6 border-b border-white/[0.06]">
                     <div className="space-y-2 max-w-md">
-                        <span className="text-2xl font-black tracking-tighter text-white inline-block">
+                        <span className="text-xl sm:text-2xl font-black tracking-tighter text-white inline-block">
                             STASH<span className="text-zinc-500">.</span>
                         </span>
                         <p className="text-xs text-zinc-400 leading-relaxed">
@@ -19,7 +19,7 @@ export default function Footer({ onOpenTerms, onOpenCreate }) {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-5 text-sm text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs sm:text-sm text-zinc-400">
                         <button
                             type="button"
                             onClick={onOpenCreate}
