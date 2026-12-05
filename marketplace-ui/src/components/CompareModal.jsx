@@ -53,13 +53,14 @@ export default function CompareModal({
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
         >
+            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 shadow-2xl flex flex-col max-h-[90dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`relative z-10 w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 shadow-2xl flex flex-col max-h-[90dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
                 }`}
             >

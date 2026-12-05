@@ -206,13 +206,14 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto overscroll-contain transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
         >
+            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl my-auto transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`relative z-10 w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl my-auto transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
                 }`}
             >
@@ -342,7 +343,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                             type="text"
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 transition"
+                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-base sm:text-sm focus:outline-none focus:border-zinc-500 transition"
                         />
                     </div>
 
@@ -358,7 +359,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                                 step="0.01"
                                 value={formData.price}
                                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                                className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 placeholder="Например, 120"
                             />
                         </div>
@@ -374,7 +375,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                                     value={formData.city}
                                     onChange={handleCityChange}
                                     onFocus={() => setShowCitySuggestions(true)}
-                                    className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-9 pr-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
+                                    className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-9 pr-4 py-3 text-white text-base sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
                                     placeholder="Введите город"
                                     autoComplete="off"
                                 />
@@ -418,7 +419,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                             maxLength={1000}
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition resize-none"
+                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-base sm:text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition resize-none"
                             placeholder="Состояние, замеры, комплектация, нюансы..."
                         />
                         <div className="flex flex-wrap gap-1.5 mt-2">

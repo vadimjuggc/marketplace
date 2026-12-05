@@ -285,13 +285,14 @@ export default function ProductDetailModal({
         <>
             <div
                 onClick={() => handleClose()}
-                className={`fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
             >
+                <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className={`relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`relative z-10 w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
                     }`}
                 >
@@ -611,13 +612,14 @@ export default function ProductDetailModal({
             {showLightbox && activeImageId && (
                 <div
                     onClick={() => closeLightbox()}
-                    className={`fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-2.5 sm:p-4 select-none transform-gpu transition-opacity duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`fixed inset-0 z-[75] flex flex-col justify-between p-2.5 sm:p-4 select-none transition-opacity duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         lightboxVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
                 >
+                    <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/95 backdrop-blur-md" />
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center justify-between gap-2 sm:gap-3 z-20"
+                        className="relative flex items-center justify-between gap-2 sm:gap-3 z-20"
                     >
                         <div className="text-[11px] sm:text-xs font-medium text-zinc-300 tabular-nums px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/10 whitespace-nowrap">
                             {images.length > 1 ? `${activeImageIndex + 1} / ${images.length}` : 'Фото'}

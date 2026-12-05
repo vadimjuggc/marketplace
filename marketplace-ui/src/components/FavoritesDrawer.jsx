@@ -46,13 +46,14 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-[65] flex justify-end bg-black/75 backdrop-blur-sm transform-gpu transition-opacity duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`fixed inset-0 z-[65] flex justify-end transition-opacity duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
         >
+            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/75 backdrop-blur-sm" />
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`relative z-10 w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isVisible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
                 }`}
             >
