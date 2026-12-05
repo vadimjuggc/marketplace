@@ -1124,8 +1124,10 @@ export default function App() {
                                                     <SmartImage
                                                         src={photo}
                                                         alt={item.title}
-                                                        className={`w-full h-full object-cover transition duration-300 ${
-                                                            sold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-105'
+                                                        className={`w-full h-full object-cover ${
+                                                            sold
+                                                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
+                                                                : 'group-hover:scale-[1.05]'
                                                         }`}
                                                     />
                                                     {sold && (

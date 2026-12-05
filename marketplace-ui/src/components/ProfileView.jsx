@@ -362,8 +362,10 @@ export default function ProfileView({
                                             <SmartImage
                                                 src={photo}
                                                 alt={p.title}
-                                                className={`w-full h-full object-cover transition duration-300 ease-out ${
-                                                    isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.03]'
+                                                className={`w-full h-full object-cover ${
+                                                    isSold
+                                                        ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
+                                                        : 'group-hover:scale-[1.04]'
                                                 }`}
                                             />
                                             {isSold && (
@@ -501,8 +503,10 @@ export default function ProfileView({
                                         <SmartImage
                                             src={photo}
                                             alt={p.title}
-                                            className={`w-full h-full object-cover transition ${
-                                                isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.03]'
+                                            className={`w-full h-full object-cover ${
+                                                isSold
+                                                    ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
+                                                    : 'group-hover:scale-[1.04]'
                                             }`}
                                         />
                                         {isSold && (

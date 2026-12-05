@@ -85,8 +85,10 @@ export default function ProductCard({
                         key={photo}
                         src={photo}
                         alt={product.title}
-                        className={`w-full h-full object-cover transition duration-300 ${
-                            isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.04]'
+                        className={`w-full h-full object-cover ${
+                            isSold
+                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
+                                : 'group-hover:scale-[1.04]'
                         }`}
                     />
                     {photoCount > 1 && !isSold && (
@@ -208,8 +210,10 @@ export default function ProductCard({
                     key={photo}
                     src={photo}
                     alt={product.title}
-                    className={`w-full h-full object-cover transition duration-300 ease-out ${
-                        isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.04]'
+                    className={`w-full h-full object-cover ${
+                        isSold
+                            ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
+                            : 'group-hover:scale-[1.04]'
                     }`}
                 />
 

@@ -31,7 +31,7 @@ export default function SmartImage({
                     }
                     setLoaded(true);
                 }}
-                className={`${className} transition-opacity duration-300 ${
+                className={`${className} transition-[opacity,transform] duration-300 ease-out ${
                     loaded ? 'opacity-100' : 'opacity-0'
                 }`}
             />
