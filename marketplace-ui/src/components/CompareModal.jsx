@@ -250,7 +250,7 @@ export default function CompareModal({
                                                     </span>
                                                 ) : own ? (
                                                     <span className="text-zinc-500 font-medium">
-                                                        Ваш лот
+                                                        Ваш товар
                                                     </span>
                                                 ) : (
                                                     <button

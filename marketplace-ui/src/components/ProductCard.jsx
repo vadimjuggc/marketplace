@@ -111,11 +111,6 @@ export default function ProductCard({
                                 Новое
                             </span>
                         )}
-                        {isOwner && (
-                            <span className="px-2 py-0.5 rounded-md bg-zinc-800 border border-white/15 text-xs font-medium text-zinc-200">
-                                Ваше
-                            </span>
-                        )}
                         <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-zinc-100 transition truncate">
                             {product.title}
                         </h3>
@@ -219,21 +214,14 @@ export default function ProductCard({
                     className="w-full h-full object-cover group-hover:scale-[1.04] transition duration-300 ease-out"
                 />
 
-                {/* Top-left badges */}
-                <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                    {isNew && (
+                {isNew && (
+                    <div className="absolute top-2 left-2 z-10">
                         <span className="px-2 py-0.5 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold shadow">
                             Новое
                         </span>
-                    )}
-                    {isOwner && (
-                        <span className="px-2 py-0.5 rounded-lg bg-zinc-900/90 border border-white/15 text-zinc-100 text-xs font-medium backdrop-blur-sm">
-                            Ваш лот
-                        </span>
-                    )}
-                </div>
+                    </div>
+                )}
 
-                {/* Top-right action buttons */}
                 <div className="absolute top-2 right-2 flex items-center gap-1.5 z-10">
                     {onToggleCompare && !isSold && (
                         <button
@@ -266,7 +254,6 @@ export default function ProductCard({
                     )}
                 </div>
 
-                {/* Bottom-left photo count */}
                 {photoCount > 1 && !isSold && (
                     <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/75 border border-white/10 backdrop-blur-sm text-xs font-medium text-zinc-200 tabular-nums">
                         <Camera size={11} />
@@ -274,7 +261,6 @@ export default function ProductCard({
                     </div>
                 )}
 
-                {/* Bottom-right Quick Add to Cart */}
                 {!isSold && !isOwner && (
                     <button
                         type="button"
@@ -301,34 +287,35 @@ export default function ProductCard({
             </div>
 
             <div className="space-y-1.5">
-                <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
-                        {product.title}
-                    </h3>
-                    <span className="text-sm font-bold text-white whitespace-nowrap tabular-nums">
-                        {formatPrice(product.price)}
-                    </span>
+                <div className="text-base font-extrabold text-white tracking-tight tabular-nums leading-tight">
+                    {formatPrice(product.price)}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-zinc-400 pt-0.5 gap-2">
-                    <div className="flex items-center gap-1 truncate">
+                <h3 className="text-sm font-medium text-zinc-200 group-hover:text-white truncate leading-snug">
+                    {product.title}
+                </h3>
+
+                <div className="flex items-center justify-between gap-2 text-xs text-zinc-400 pt-1">
+                    <div className="flex items-center gap-1 min-w-0">
                         <MapPin size={12} className="text-zinc-500 flex-shrink-0" />
                         <span className="truncate">{product.city}</span>
-                        {relTime && (
-                            <span className="text-zinc-500 hidden sm:inline">· {relTime}</span>
-                        )}
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={handleSellerBadgeClick}
-                        className="flex items-center gap-1 flex-shrink-0 hover:text-white transition cursor-pointer max-w-[48%]"
-                        title="Профиль продавца"
-                    >
-                        <User size={12} className="text-zinc-500 flex-shrink-0" />
-                        <span className="truncate">@{product.sellerNickName || 'seller'}</span>
-                    </button>
+                    {relTime && (
+                        <span className="text-zinc-500 whitespace-nowrap flex-shrink-0">
+                            {relTime}
+                        </span>
+                    )}
                 </div>
+
+                <button
+                    type="button"
+                    onClick={handleSellerBadgeClick}
+                    className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition cursor-pointer w-full pt-1 border-t border-white/[0.05]"
+                    title="Профиль продавца"
+                >
+                    <User size={12} className="text-zinc-500 flex-shrink-0" />
+                    <span className="truncate">@{product.sellerNickName || 'seller'}</span>
+                </button>
             </div>
         </div>
     );
