@@ -106,6 +106,67 @@ export function matchProductCategory(product, categoryId) {
     return category.keywords.some((kw) => haystack.includes(kw));
 }
 
+function extractSearchWords(text) {
+    return (text || '')
+        .toLowerCase()
+        .replace(/[^a-zа-яё0-9\s]/gi, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3);
+}
+
+export function findSimilarProducts(products, current, limit = 3) {
+    if (!Array.isArray(products) || !current?.id) return [];
+
+    const currentCats = CATEGORIES.filter(
+        (c) => c.id !== 'all' && matchProductCategory(current, c.id)
+    ).map((c) => c.id);
+    const currentWords = new Set(extractSearchWords(current.title));
+    const currentPrice = Number(current.price || 0);
+    const currentCity = (current.city || '').trim().toLowerCase();
+    const currentSeller = (current.sellerNickName || '').trim().toLowerCase();
+
+    return products
+        .filter((p) => p.id !== current.id)
+        .map((p) => {
+            const candidateText = `${p.title || ''} ${p.description || ''}`;
+            const candidateWords = extractSearchWords(candidateText);
+            const sharedWords = candidateWords.filter((w) => currentWords.has(w)).length;
+            const sameCategory = currentCats.some((catId) => matchProductCategory(p, catId));
+            const sameCity = Boolean(currentCity) && (p.city || '').trim().toLowerCase() === currentCity;
+            const sameSeller =
+                Boolean(currentSeller) && (p.sellerNickName || '').trim().toLowerCase() === currentSeller;
+
+            const price = Number(p.price || 0);
+            const closePrice =
+                currentPrice > 0 &&
+                price > 0 &&
+                Math.abs(price - currentPrice) <= Math.max(20, currentPrice * 0.45);
+
+            const isRelevant = sharedWords > 0 || sameCategory || (sameCity && closePrice);
+            if (!isRelevant) return { product: p, score: 0, priceDiff: Infinity };
+
+            const score =
+                sharedWords * 6 +
+                (sameCategory ? 4 : 0) +
+                (closePrice ? 2 : 0) +
+                (sameCity ? 1 : 0) +
+                (sameSeller ? 1 : 0);
+
+            return {
+                product: p,
+                score,
+                priceDiff: Math.abs(price - currentPrice),
+            };
+        })
+        .filter((item) => item.score >= 3)
+        .sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            return a.priceDiff - b.priceDiff;
+        })
+        .slice(0, limit)
+        .map((item) => item.product);
+}
+
 export function isProductSold(product) {
     return Boolean(product?.sold ?? product?.isSold);
 }

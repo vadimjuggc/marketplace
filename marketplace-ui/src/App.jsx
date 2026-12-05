@@ -43,6 +43,7 @@ import SmartImage from './components/SmartImage';
 import {
     CATEGORIES,
     NO_PHOTO,
+    findSimilarProducts,
     formatPrice,
     isNewListing,
     isOwnProduct,
@@ -429,20 +430,10 @@ export default function App() {
         });
     }, [products, category, minPrice, maxPrice, onlyWithPhoto, onlyNew, hideOwn, user, sortBy]);
 
-    const similarProducts = useMemo(() => {
-        if (!selectedProduct) return [];
-        return products
-            .filter((p) => p.id !== selectedProduct.id)
-            .sort((a, b) => {
-                const aSameCity = a.city?.toLowerCase() === selectedProduct.city?.toLowerCase() ? 1 : 0;
-                const bSameCity = b.city?.toLowerCase() === selectedProduct.city?.toLowerCase() ? 1 : 0;
-                if (aSameCity !== bSameCity) return bSameCity - aSameCity;
-                const diffA = Math.abs(Number(a.price) - Number(selectedProduct.price));
-                const diffB = Math.abs(Number(b.price) - Number(selectedProduct.price));
-                return diffA - diffB;
-            })
-            .slice(0, 3);
-    }, [products, selectedProduct]);
+    const similarProducts = useMemo(
+        () => findSimilarProducts(products, selectedProduct, 3),
+        [products, selectedProduct]
+    );
 
     const activeFilterCount =
         (city ? 1 : 0) +

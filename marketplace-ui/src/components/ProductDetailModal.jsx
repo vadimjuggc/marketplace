@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
     X,
     MapPin,
@@ -14,6 +14,9 @@ import {
     Clock,
     ShieldCheck,
     Scale,
+    ZoomIn,
+    ZoomOut,
+    RotateCcw,
 } from 'lucide-react';
 import { imageApi, orderApi } from '../api/endpoints';
 import { useAuth } from '../hooks/useAuth';
@@ -50,6 +53,11 @@ export default function ProductDetailModal({
 
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
+    const [zoom, setZoom] = useState(1);
+    const [pan, setPan] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -71,22 +79,48 @@ export default function ProductDetailModal({
         });
     }, [isOpen, images]);
 
+    const resetZoom = useCallback(() => {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        setIsDragging(false);
+    }, []);
+
+    const openLightbox = useCallback(() => {
+        resetZoom();
+        setLightboxOpen(true);
+    }, [resetZoom]);
+
+    const closeLightbox = useCallback(() => {
+        resetZoom();
+        setLightboxOpen(false);
+    }, [resetZoom]);
+
+    const selectImageIndex = useCallback(
+        (idx) => {
+            resetZoom();
+            setActiveImageIndex(idx);
+        },
+        [resetZoom]
+    );
+
     const handlePrevImage = useCallback(
         (e) => {
             if (e) e.stopPropagation();
             if (images.length <= 1) return;
+            resetZoom();
             setActiveImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
         },
-        [images.length]
+        [images.length, resetZoom]
     );
 
     const handleNextImage = useCallback(
         (e) => {
             if (e) e.stopPropagation();
             if (images.length <= 1) return;
+            resetZoom();
             setActiveImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
         },
-        [images.length]
+        [images.length, resetZoom]
     );
 
     useEffect(() => {
@@ -95,7 +129,7 @@ export default function ProductDetailModal({
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
                 if (lightboxOpen) {
-                    setLightboxOpen(false);
+                    closeLightbox();
                 } else {
                     onClose();
                 }
@@ -108,7 +142,7 @@ export default function ProductDetailModal({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, onClose]);
+    }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, onClose]);
 
     if (!isOpen || !product) return null;
 
@@ -176,6 +210,63 @@ export default function ProductDetailModal({
         }
     };
 
+    const handleZoomStep = (delta) => {
+        setZoom((prev) => {
+            const next = Math.min(4, Math.max(1, Number((prev + delta).toFixed(2))));
+            if (next <= 1) {
+                setPan({ x: 0, y: 0 });
+            }
+            return next;
+        });
+    };
+
+    const handleWheelZoom = (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.3 : -0.3;
+        handleZoomStep(delta);
+    };
+
+    const handlePointerDown = (e) => {
+        dragStartRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            panX: pan.x,
+            panY: pan.y,
+            moved: false,
+        };
+        if (zoom > 1) {
+            setIsDragging(true);
+        }
+    };
+
+    const handlePointerMove = (e) => {
+        if (!isDragging || zoom <= 1) return;
+        const dx = e.clientX - dragStartRef.current.x;
+        const dy = e.clientY - dragStartRef.current.y;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            dragStartRef.current.moved = true;
+        }
+        setPan({
+            x: dragStartRef.current.panX + dx,
+            y: dragStartRef.current.panY + dy,
+        });
+    };
+
+    const handlePointerUp = () => {
+        if (isDragging) {
+            setIsDragging(false);
+        }
+    };
+
+    const handleLightboxImageClick = () => {
+        if (dragStartRef.current.moved) return;
+        if (zoom > 1) {
+            resetZoom();
+        } else {
+            setZoom(2.2);
+        }
+    };
+
     return (
         <>
             <div
@@ -186,14 +277,24 @@ export default function ProductDetailModal({
                     onClick={(e) => e.stopPropagation()}
                     className="animate-fade-scale-in w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh]"
                 >
-                    <div className="md:w-1/2 bg-[#08080a] flex flex-col justify-between p-4 border-b md:border-b-0 md:border-r border-white/[0.07]">
-                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden min-h-[280px] sm:min-h-[340px] rounded-xl bg-[#101014]">
+                    <div className="md:w-[52%] bg-[#09090c] flex flex-col justify-between p-4 border-b md:border-b-0 md:border-r border-white/[0.07]">
+                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] aspect-square md:aspect-auto md:min-h-[420px] max-h-[480px]">
+                            {activeImageId && (
+                                <img
+                                    src={mainImageUrl}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 w-full h-full object-cover blur-2xl opacity-20 scale-110 select-none"
+                                />
+                            )}
+
                             <SmartImage
                                 key={mainImageUrl}
                                 src={mainImageUrl}
                                 alt={product.title}
-                                onClick={() => activeImageId && setLightboxOpen(true)}
-                                className={`animate-photo-in w-full h-full object-contain max-h-[400px] select-none ${
+                                wrapperClassName="bg-transparent z-10 p-2"
+                                onClick={() => activeImageId && openLightbox()}
+                                className={`animate-photo-in max-w-full max-h-full object-contain rounded-lg select-none shadow-2xl ${
                                     activeImageId ? 'cursor-zoom-in' : ''
                                 }`}
                             />
@@ -201,9 +302,9 @@ export default function ProductDetailModal({
                             {activeImageId && (
                                 <button
                                     type="button"
-                                    onClick={() => setLightboxOpen(true)}
-                                    title="Увеличить фото"
-                                    className="btn-graphite absolute top-2.5 right-2.5 w-8 h-8 rounded-xl bg-black/65 border border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 flex items-center justify-center backdrop-blur-md opacity-85 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all duration-200 cursor-pointer"
+                                    onClick={openLightbox}
+                                    title="Приблизить фото"
+                                    className="btn-graphite z-20 absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-black/70 border border-white/15 text-zinc-200 hover:text-white hover:bg-black/90 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all duration-200 cursor-pointer"
                                 >
                                     <Maximize2 size={15} />
                                 </button>
@@ -214,7 +315,7 @@ export default function ProductDetailModal({
                                     <button
                                         type="button"
                                         onClick={handlePrevImage}
-                                        className="group/arrow absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:-translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
+                                        className="group/arrow z-20 absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:-translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
                                         title="Предыдущее фото"
                                     >
                                         <ChevronLeft
@@ -225,7 +326,7 @@ export default function ProductDetailModal({
                                     <button
                                         type="button"
                                         onClick={handleNextImage}
-                                        className="group/arrow absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
+                                        className="group/arrow z-20 absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
                                         title="Следующее фото"
                                     >
                                         <ChevronRight
@@ -234,7 +335,7 @@ export default function ProductDetailModal({
                                         />
                                     </button>
 
-                                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/75 border border-white/15 text-xs font-medium text-zinc-100 tabular-nums backdrop-blur-md">
+                                    <div className="z-20 absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/75 border border-white/15 text-xs font-medium text-zinc-100 tabular-nums backdrop-blur-md">
                                         {activeImageIndex + 1} / {images.length}
                                     </div>
                                 </>
@@ -247,7 +348,7 @@ export default function ProductDetailModal({
                                     <button
                                         key={id}
                                         type="button"
-                                        onClick={() => setActiveImageIndex(index)}
+                                        onClick={() => selectImageIndex(index)}
                                         className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
                                             activeImageIndex === index
                                                 ? 'border-white opacity-100 scale-105'
@@ -265,7 +366,7 @@ export default function ProductDetailModal({
                         )}
                     </div>
 
-                    <div className="md:w-1/2 p-6 flex flex-col justify-between overflow-y-auto">
+                    <div className="md:w-[48%] p-6 flex flex-col justify-between overflow-y-auto">
                         <div>
                             <div className="flex items-center justify-between pb-3 border-b border-white/[0.07] gap-3">
                                 <span className="text-2xl font-black text-white tabular-nums">
@@ -464,26 +565,93 @@ export default function ProductDetailModal({
 
             {lightboxOpen && activeImageId && (
                 <div
-                    onClick={() => setLightboxOpen(false)}
-                    className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4"
+                    onClick={closeLightbox}
+                    className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none"
                 >
-                    <button
-                        type="button"
-                        onClick={() => setLightboxOpen(false)}
-                        className="btn-graphite absolute top-4 right-4 p-2.5 rounded-xl bg-zinc-900 border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex items-center justify-between gap-3 z-20"
                     >
-                        <X size={20} />
-                    </button>
+                        <div className="text-xs font-medium text-zinc-300 tabular-nums px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/10">
+                            {images.length > 1 ? `${activeImageIndex + 1} / ${images.length}` : 'Просмотр фото'}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 bg-zinc-900/90 border border-white/15 rounded-xl p-1">
+                            <button
+                                type="button"
+                                onClick={() => handleZoomStep(-0.5)}
+                                disabled={zoom <= 1}
+                                title="Уменьшить"
+                                className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
+                            >
+                                <ZoomOut size={17} />
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => (zoom > 1 ? resetZoom() : setZoom(2.2))}
+                                title="Сбросить или приблизить"
+                                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white hover:bg-white/10 transition cursor-pointer tabular-nums min-w-[54px]"
+                            >
+                                {Math.round(zoom * 100)}%
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => handleZoomStep(0.5)}
+                                disabled={zoom >= 4}
+                                title="Приблизить"
+                                className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 disabled:opacity-35 transition cursor-pointer disabled:cursor-default"
+                            >
+                                <ZoomIn size={17} />
+                            </button>
+
+                            {zoom > 1 && (
+                                <button
+                                    type="button"
+                                    onClick={resetZoom}
+                                    title="Сбросить масштаб"
+                                    className="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                                >
+                                    <RotateCcw size={15} />
+                                </button>
+                            )}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={closeLightbox}
+                            className="btn-graphite p-2.5 rounded-xl bg-zinc-900 border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
 
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="relative max-w-5xl w-full flex items-center justify-center"
+                        onWheel={handleWheelZoom}
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={handlePointerUp}
+                        onPointerLeave={handlePointerUp}
+                        className="relative flex-1 w-full flex items-center justify-center overflow-hidden my-2 touch-none"
                     >
                         <img
                             key={mainImageUrl}
                             src={mainImageUrl}
                             alt={product.title}
-                            className="animate-photo-in max-h-[82vh] max-w-full object-contain rounded-xl select-none"
+                            draggable={false}
+                            onClick={handleLightboxImageClick}
+                            style={{
+                                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                            }}
+                            className={`max-h-[78vh] max-w-full object-contain rounded-xl select-none ${
+                                isDragging
+                                    ? 'transition-none cursor-grabbing'
+                                    : zoom > 1
+                                        ? 'transition-transform duration-150 cursor-grab'
+                                        : 'animate-photo-in transition-transform duration-200 cursor-zoom-in'
+                            }`}
                         />
 
                         {images.length > 1 && (
@@ -491,7 +659,7 @@ export default function ProductDetailModal({
                                 <button
                                     type="button"
                                     onClick={handlePrevImage}
-                                    className="group/arrow absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
+                                    className="group/arrow z-20 absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
                                 >
                                     <ChevronLeft
                                         size={22}
@@ -501,7 +669,7 @@ export default function ProductDetailModal({
                                 <button
                                     type="button"
                                     onClick={handleNextImage}
-                                    className="group/arrow absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
+                                    className="group/arrow z-20 absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
                                 >
                                     <ChevronRight
                                         size={22}
@@ -512,31 +680,38 @@ export default function ProductDetailModal({
                         )}
                     </div>
 
-                    {images.length > 1 && (
-                        <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="mt-4 flex items-center gap-2 overflow-x-auto max-w-full py-1"
-                        >
-                            {images.map((id, idx) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => setActiveImageIndex(idx)}
-                                    className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
-                                        activeImageIndex === idx
-                                            ? 'border-white opacity-100 scale-105'
-                                            : 'border-white/15 opacity-50 hover:opacity-90'
-                                    }`}
-                                >
-                                    <SmartImage
-                                        src={imageApi.getUrl(id)}
-                                        alt=""
-                                        className="w-full h-full object-cover"
-                                    />
-                                </button>
-                            ))}
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex flex-col items-center gap-2 z-20"
+                    >
+                        {images.length > 1 && (
+                            <div className="flex items-center gap-2 overflow-x-auto max-w-full py-1">
+                                {images.map((id, idx) => (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        onClick={() => selectImageIndex(idx)}
+                                        className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
+                                            activeImageIndex === idx
+                                                ? 'border-white opacity-100 scale-105'
+                                                : 'border-white/15 opacity-50 hover:opacity-90'
+                                        }`}
+                                    >
+                                        <SmartImage
+                                            src={imageApi.getUrl(id)}
+                                            alt=""
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="text-xs text-zinc-500">
+                            {zoom > 1
+                                ? 'Перетаскивайте фото мышкой · Нажмите для сброса'
+                                : 'Нажмите на фото или прокрутите колесо мыши для приближения'}
                         </div>
-                    )}
+                    </div>
                 </div>
             )}
         </>
