@@ -10,9 +10,18 @@ import java.util.List;
 @Component
 public class ProductMapper {
     public ProductResponse toResponse(Product product) {
-        List<Long> imageIds = (product.getImages() != null) ? product.getImages().stream().map(Image::getId).toList() : List.of();
+        List<Long> imageIds = (product.getImages() != null)
+                ? product.getImages().stream().map(Image::getId).toList()
+                : List.of();
+        return toResponse(product, imageIds);
+    }
 
-        Long previewId = product.getPreviewImageId() != null ? product.getPreviewImageId() : (!imageIds.isEmpty() ? imageIds.get(0) : null);
+    public ProductResponse toResponse(Product product, List<Long> imageIds) {
+        List<Long> safeImageIds = imageIds != null ? imageIds : List.of();
+
+        Long previewId = product.getPreviewImageId() != null
+                ? product.getPreviewImageId()
+                : (!safeImageIds.isEmpty() ? safeImageIds.get(0) : null);
 
         return new ProductResponse(
                 product.getId(),
@@ -21,7 +30,7 @@ public class ProductMapper {
                 product.getPrice(),
                 product.getCity(),
                 previewId,
-                imageIds,
+                safeImageIds,
                 product.isSold(),
                 product.getSeller() != null ? product.getSeller().getNickName() : "Unknown",
                 product.getCreatedAt()

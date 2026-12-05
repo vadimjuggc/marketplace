@@ -18,7 +18,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByIsSoldFalseOrderByCreatedAtDesc();
 
-    List<Product> findBySeller_IdOrderByCreatedAtDesc(Long sellerId);
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.seller WHERE p.seller.id = :sellerId ORDER BY p.createdAt DESC")
+    List<Product> findBySeller_IdOrderByCreatedAtDesc(@Param("sellerId") Long sellerId);
 
     Page<Product> findByTitleContainingIgnoreCase(String title, Pageable pageable);
 
@@ -28,14 +29,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
         SELECT p FROM Product p
+        LEFT JOIN FETCH p.seller
         WHERE p.isSold = false
           AND (:city IS NULL OR :city = '' OR LOWER(p.city) = LOWER(:city))
-          AND (:keyword IS NULL OR :keyword = '' OR 
-               LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR 
+          AND (:keyword IS NULL OR :keyword = '' OR
+               LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
         ORDER BY p.createdAt DESC
     """)
     List<Product> searchProducts(@Param("keyword") String keyword, @Param("city") String city);
 
-    List<Product> findBySeller_IdAndIsSoldFalseOrderByCreatedAtDesc(Long sellerId);
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.seller WHERE p.seller.id = :sellerId AND p.isSold = false ORDER BY p.createdAt DESC")
+    List<Product> findBySeller_IdAndIsSoldFalseOrderByCreatedAtDesc(@Param("sellerId") Long sellerId);
 }

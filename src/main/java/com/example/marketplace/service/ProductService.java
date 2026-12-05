@@ -15,7 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -35,19 +38,36 @@ public class ProductService {
         this.productMapper = productMapper;
     }
 
+    private List<ProductResponse> mapProducts(List<Product> products) {
+        if (products.isEmpty()) {
+            return List.of();
+        }
+        List<Long> productIds = products.stream().map(Product::getId).toList();
+        Map<Long, List<Long>> imageIdsByProduct = new HashMap<>();
+        for (Object[] row : imageRepository.findImageIdsByProductIds(productIds)) {
+            Long productId = (Long) row[0];
+            Long imageId = (Long) row[1];
+            imageIdsByProduct.computeIfAbsent(productId, k -> new ArrayList<>()).add(imageId);
+        }
+        return products.stream()
+                .map(p -> productMapper.toResponse(p, imageIdsByProduct.getOrDefault(p.getId(), List.of())))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts(String keyword, String city) {
-        return productRepository.searchProducts(keyword, city)
-                .stream()
-                .map(productMapper::toResponse)
-                .toList();
+        return mapProducts(productRepository.searchProducts(keyword, city));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Товар с id " + id + " не найден"));
-        return productMapper.toResponse(product);
+        List<Long> imageIds = new ArrayList<>();
+        for (Object[] row : imageRepository.findImageIdsByProductIds(List.of(id))) {
+            imageIds.add((Long) row[1]);
+        }
+        return productMapper.toResponse(product, imageIds);
     }
 
     @Transactional
@@ -95,10 +115,7 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> getMyProducts(Long userId) {
-        return productRepository.findBySeller_IdOrderByCreatedAtDesc(userId)
-                .stream()
-                .map(productMapper::toResponse)
-                .toList();
+        return mapProducts(productRepository.findBySeller_IdOrderByCreatedAtDesc(userId));
     }
 
     @Transactional
