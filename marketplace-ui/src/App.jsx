@@ -100,13 +100,12 @@ export default function App() {
     const [onlyNew, setOnlyNew] = useState(false);
     const [hideOwn, setHideOwn] = useState(false);
     const [showFiltersPanel, setShowFiltersPanel] = useState(false);
+    const [isFiltersClosing, setIsFiltersClosing] = useState(false);
     const [viewMode, setViewMode] = useState('grid');
 
-    // Compare feature
     const [compareItems, setCompareItems] = useState([]);
     const [isCompareOpen, setIsCompareOpen] = useState(false);
 
-    // Hero banner
     const [heroDismissed, setHeroDismissed] = useState(() => {
         try {
             return localStorage.getItem(HERO_DISMISSED_KEY) === 'true';
@@ -115,7 +114,6 @@ export default function App() {
         }
     });
 
-    // Search history dropdown
     const [searchHistory, setSearchHistory] = useState(() => {
         try {
             const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
@@ -125,7 +123,8 @@ export default function App() {
         }
     });
     const [searchFocused, setSearchFocused] = useState(false);
-    const searchWrapperRef = useRef(null);
+    const desktopSearchRef = useRef(null);
+    const mobileSearchRef = useRef(null);
 
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedSellerNick, setSelectedSellerNick] = useState(() => readInitialParam('seller') || null);
@@ -138,14 +137,31 @@ export default function App() {
     const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
     const [isTermsOpen, setIsTermsOpen] = useState(false);
     const profileTimerRef = useRef(null);
+    const filtersTimerRef = useRef(null);
 
     useEffect(() => {
         return () => {
             if (profileTimerRef.current) {
                 clearTimeout(profileTimerRef.current);
             }
+            if (filtersTimerRef.current) {
+                clearTimeout(filtersTimerRef.current);
+            }
         };
     }, []);
+
+    const toggleFiltersPanel = useCallback(() => {
+        if (showFiltersPanel) {
+            if (isFiltersClosing) return;
+            setIsFiltersClosing(true);
+            filtersTimerRef.current = setTimeout(() => {
+                setIsFiltersClosing(false);
+                setShowFiltersPanel(false);
+            }, 240);
+        } else {
+            setShowFiltersPanel(true);
+        }
+    }, [showFiltersPanel, isFiltersClosing]);
 
     const openProfile = useCallback(
         (tab = 'products') => {
@@ -231,7 +247,9 @@ export default function App() {
 
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (searchWrapperRef.current && !searchWrapperRef.current.contains(e.target)) {
+            const inDesktop = desktopSearchRef.current && desktopSearchRef.current.contains(e.target);
+            const inMobile = mobileSearchRef.current && mobileSearchRef.current.contains(e.target);
+            if (!inDesktop && !inMobile) {
                 setSearchFocused(false);
             }
         };
@@ -498,8 +516,7 @@ export default function App() {
                                     </span>
                                 </span>
 
-                                {/* Desktop Search with History */}
-                                <div ref={searchWrapperRef} className="hidden md:block relative w-full max-w-md">
+                                <div ref={desktopSearchRef} className="hidden md:block relative w-full max-w-md">
                                     <form onSubmit={handleSearchSubmit} className="relative flex items-center">
                                         <input
                                             type="text"
@@ -572,12 +589,12 @@ export default function App() {
                                 >
                                     <Heart
                                         size={18}
-                                        className={`transition-transform duration-200 group-hover:scale-110 ${
+                                        className={`transition-transform duration-200 group-hover:scale-110 group-active:scale-110 ${
                                             favoritesCount > 0 ? 'text-rose-400' : ''
                                         }`}
                                     />
                                     {favoritesCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-rose-500 text-white font-semibold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
+                                        <span className="animate-fade-scale-in absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-rose-500 text-white font-semibold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
                                             {favoritesCount}
                                         </span>
                                     )}
@@ -591,10 +608,10 @@ export default function App() {
                                 >
                                     <ShoppingBag
                                         size={18}
-                                        className="transition-transform duration-200 group-hover:-translate-y-0.5"
+                                        className="transition-transform duration-200 group-hover:-translate-y-0.5 group-active:-translate-y-0.5"
                                     />
                                     {totalCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-gradient-to-b from-white to-zinc-300 text-zinc-950 font-bold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
+                                        <span className="animate-fade-scale-in absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 bg-gradient-to-b from-white to-zinc-300 text-zinc-950 font-bold text-[11px] sm:text-xs min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full flex items-center justify-center tabular-nums shadow">
                                             {totalCount}
                                         </span>
                                     )}
@@ -605,7 +622,7 @@ export default function App() {
                                     onClick={() => (isAuthenticated ? setIsCreateOpen(true) : setIsAuthOpen(true))}
                                     className="group btn-sheen flex items-center gap-1 sm:gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:brightness-105 shadow-[0_2px_16px_rgba(255,255,255,0.12)] cursor-pointer whitespace-nowrap"
                                 >
-                                    <Plus size={16} className="transition-transform duration-300 group-hover:rotate-90" />
+                                    <Plus size={16} className="transition-transform duration-300 group-hover:rotate-90 group-active:rotate-90" />
                                     <span className="hidden sm:inline">Подать объявление</span>
                                     <span className="sm:hidden">Продать</span>
                                 </button>
@@ -646,30 +663,65 @@ export default function App() {
                                 )}
                             </div>
 
-                            <form onSubmit={handleSearchSubmit} className="w-full md:hidden relative flex items-center">
-                                <input
-                                    type="text"
-                                    placeholder="Поиск по каталогу..."
-                                    value={keyword}
-                                    onChange={(e) => setKeyword(e.target.value)}
-                                    className="w-full bg-gradient-to-b from-[#16161a] to-[#111114] border border-white/[0.08] rounded-xl pl-9 pr-9 py-2 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                                />
-                                <button
-                                    type="submit"
-                                    className="absolute left-3 text-zinc-400 hover:text-white cursor-pointer"
-                                >
-                                    <Search size={16} />
-                                </button>
-                                {keyword && (
+                            <div ref={mobileSearchRef} className="w-full md:hidden relative">
+                                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                                    <input
+                                        type="text"
+                                        placeholder="Поиск по каталогу..."
+                                        value={keyword}
+                                        onFocus={() => setSearchFocused(true)}
+                                        onChange={(e) => setKeyword(e.target.value)}
+                                        className="w-full bg-gradient-to-b from-[#16161a] to-[#111114] border border-white/[0.08] rounded-xl pl-9 pr-9 py-2 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                                    />
                                     <button
-                                        type="button"
-                                        onClick={handleClearSearch}
-                                        className="absolute right-3 text-zinc-400 hover:text-white cursor-pointer"
+                                        type="submit"
+                                        className="absolute left-3 text-zinc-400 hover:text-white cursor-pointer"
                                     >
-                                        <X size={15} />
+                                        <Search size={16} />
                                     </button>
+                                    {keyword && (
+                                        <button
+                                            type="button"
+                                            onClick={handleClearSearch}
+                                            className="absolute right-3 text-zinc-400 hover:text-white cursor-pointer"
+                                        >
+                                            <X size={15} />
+                                        </button>
+                                    )}
+                                </form>
+
+                                {searchFocused && searchHistory.length > 0 && (
+                                    <div className="animate-fade-scale-in absolute left-0 right-0 top-full mt-1.5 rounded-xl border border-white/[0.1] bg-[#121216] shadow-2xl overflow-hidden z-50">
+                                        <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.07] text-xs text-zinc-400">
+                                            <span className="flex items-center gap-1.5 font-medium">
+                                                <History size={13} />
+                                                Недавние запросы
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSearchHistory([]);
+                                                    localStorage.removeItem(SEARCH_HISTORY_KEY);
+                                                }}
+                                                className="hover:text-white cursor-pointer"
+                                            >
+                                                Очистить
+                                            </button>
+                                        </div>
+                                        {searchHistory.map((term) => (
+                                            <button
+                                                key={term}
+                                                type="button"
+                                                onClick={() => handlePickHistory(term)}
+                                                className="w-full text-left px-3.5 py-2.5 text-xs text-zinc-300 active:bg-white/[0.08] hover:bg-white/[0.06] hover:text-white transition flex items-center gap-2 cursor-pointer"
+                                            >
+                                                <Clock size={12} className="text-zinc-500" />
+                                                <span className="truncate">{term}</span>
+                                            </button>
+                                        ))}
+                                    </div>
                                 )}
-                            </form>
+                            </div>
                         </div>
                     </header>
 
@@ -691,7 +743,7 @@ export default function App() {
                             <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
-                                    onClick={() => setShowFiltersPanel((prev) => !prev)}
+                                    onClick={toggleFiltersPanel}
                                     className={`group btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer ${
                                         showFiltersPanel || activeFilterCount > 0
                                             ? 'border-zinc-500/70 bg-gradient-to-b from-zinc-800 to-zinc-900 text-white shadow-sm'
@@ -700,7 +752,7 @@ export default function App() {
                                 >
                                     <SlidersHorizontal
                                         size={15}
-                                        className="text-zinc-300 transition-transform duration-200 group-hover:scale-110"
+                                        className="text-zinc-300 transition-transform duration-200 group-hover:scale-110 group-active:scale-110"
                                     />
                                     <span>Фильтры</span>
                                     {activeFilterCount > 0 && (
@@ -785,7 +837,7 @@ export default function App() {
                                         onClick={() => setIsCompareOpen(true)}
                                         className="group btn-graphite inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-zinc-500/60 bg-gradient-to-b from-zinc-800 to-zinc-900 text-xs sm:text-sm font-semibold text-white hover:border-zinc-400 cursor-pointer tabular-nums"
                                     >
-                                        <Scale size={14} className="transition-transform duration-200 group-hover:rotate-12" />
+                                        <Scale size={14} className="transition-transform duration-200 group-hover:rotate-12 group-active:rotate-12" />
                                         <span className="hidden min-[390px]:inline">Сравнить</span>
                                         <span>({compareItems.length})</span>
                                     </button>
@@ -831,8 +883,8 @@ export default function App() {
                             </div>
                         </div>
 
-                        {showFiltersPanel && (
-                            <div className="animate-fade-scale-in mt-3.5 sm:mt-4 p-3.5 sm:p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 shadow-2xl space-y-4 sm:space-y-5">
+                        {(showFiltersPanel || isFiltersClosing) && (
+                            <div className={`${isFiltersClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} mt-3.5 sm:mt-4 p-3.5 sm:p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 shadow-2xl space-y-4 sm:space-y-5`}>
                                 <div>
                                     <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Категория</div>
                                     <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -999,7 +1051,7 @@ export default function App() {
                                             >
                                                 <RotateCcw
                                                     size={13}
-                                                    className="transition-transform duration-300 group-hover:-rotate-90"
+                                                    className="transition-transform duration-300 group-hover:-rotate-90 group-active:-rotate-90"
                                                 />
                                                 <span>Сбросить</span>
                                             </button>
@@ -1038,7 +1090,7 @@ export default function App() {
                                     >
                                         <RotateCcw
                                             size={12}
-                                            className="transition-transform duration-300 group-hover:-rotate-90"
+                                            className="transition-transform duration-300 group-hover:-rotate-90 group-active:-rotate-90"
                                         />
                                         <span>Сбросить всё</span>
                                     </button>
@@ -1067,7 +1119,7 @@ export default function App() {
                                     >
                                         <RotateCcw
                                             size={14}
-                                            className="transition-transform duration-300 group-hover:-rotate-90"
+                                            className="transition-transform duration-300 group-hover:-rotate-90 group-active:-rotate-90"
                                         />
                                         <span>Повторить</span>
                                     </button>
@@ -1099,7 +1151,7 @@ export default function App() {
                                         onClick={() => (isAuthenticated ? setIsCreateOpen(true) : setIsAuthOpen(true))}
                                         className="group btn-sheen inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 text-xs font-semibold shadow-[0_2px_16px_rgba(255,255,255,0.12)] cursor-pointer"
                                     >
-                                        <Plus size={14} className="transition-transform duration-300 group-hover:rotate-90" />
+                                        <Plus size={14} className="transition-transform duration-300 group-hover:rotate-90 group-active:rotate-90" />
                                         <span>Подать объявление</span>
                                     </button>
                                 </div>
@@ -1165,7 +1217,7 @@ export default function App() {
                                             <div
                                                 key={item.id}
                                                 onClick={() => handleOpenProduct(item)}
-                                                className="w-36 sm:w-40 flex-shrink-0 group border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600 rounded-xl p-2 transition-[background-color,border-color] duration-200 cursor-pointer"
+                                                className="w-36 sm:w-40 flex-shrink-0 group border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600 rounded-xl p-2 transition-[background-color,border-color,transform] duration-200 active:scale-[0.98] touch-manipulation cursor-pointer"
                                             >
                                                 <div className="relative aspect-square rounded-lg overflow-hidden bg-[#121216] mb-2 transform-gpu">
                                                     <SmartImage
@@ -1174,8 +1226,8 @@ export default function App() {
                                                         alt={item.title}
                                                         className={`w-full h-full object-cover ${
                                                             sold
-                                                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                                : 'scale-100 group-hover:scale-[1.05]'
+                                                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
+                                                                : 'scale-100 group-hover:scale-[1.05] group-active:scale-[1.05]'
                                                         }`}
                                                     />
                                                     {sold && (

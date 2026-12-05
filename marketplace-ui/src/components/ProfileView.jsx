@@ -202,9 +202,9 @@ export default function ProfileView({
                 <button
                     type="button"
                     onClick={handleBack}
-                    className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer"
+                    className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition touch-manipulation cursor-pointer"
                 >
-                    <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-1" />
+                    <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-1 group-active:-translate-x-1" />
                     <span className="hidden sm:inline">Назад в каталог</span>
                     <span className="sm:hidden">Каталог</span>
                 </button>
@@ -226,7 +226,7 @@ export default function ProfileView({
                             onClick={onOpenCreate}
                             className="group btn-sheen flex items-center gap-1 sm:gap-1.5 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold hover:brightness-105 cursor-pointer shadow-[0_2px_14px_rgba(255,255,255,0.12)] whitespace-nowrap"
                         >
-                            <Plus size={15} className="transition-transform duration-300 group-hover:rotate-90" />
+                            <Plus size={15} className="transition-transform duration-300 group-hover:rotate-90 group-active:rotate-90" />
                             <span className="hidden sm:inline">Новое объявление</span>
                             <span className="sm:hidden">Продать</span>
                         </button>
@@ -370,7 +370,7 @@ export default function ProfileView({
                                     onClick={onOpenCreate}
                                     className="group btn-sheen mt-4 inline-flex items-center gap-2 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
                                 >
-                                    <Plus size={15} className="transition-transform duration-300 group-hover:rotate-90" />
+                                    <Plus size={15} className="transition-transform duration-300 group-hover:rotate-90 group-active:rotate-90" />
                                     <span>Разместить первый товар</span>
                                 </button>
                             )}
@@ -385,7 +385,7 @@ export default function ProfileView({
                                     <div
                                         key={p.id}
                                         onClick={() => onSelectProduct(p)}
-                                        className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
+                                        className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color,transform] duration-200 active:scale-[0.985] touch-manipulation flex flex-col justify-between group cursor-pointer"
                                     >
                                         <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                             <SmartImage
@@ -393,8 +393,8 @@ export default function ProfileView({
                                                 alt={p.title}
                                                 className={`w-full h-full object-cover ${
                                                     isSold
-                                                        ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                        : 'scale-100 group-hover:scale-[1.04]'
+                                                        ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
+                                                        : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
                                                 }`}
                                             />
                                             {isSold && (
@@ -526,7 +526,7 @@ export default function ProfileView({
                                 <div
                                     key={p.id}
                                     onClick={() => onSelectProduct(p)}
-                                    className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
+                                    className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-xl sm:rounded-2xl overflow-hidden p-2 sm:p-2.5 transition-[background-color,border-color,transform] duration-200 active:scale-[0.985] touch-manipulation flex flex-col justify-between group cursor-pointer"
                                 >
                                     <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                         <SmartImage
@@ -534,8 +534,8 @@ export default function ProfileView({
                                             alt={p.title}
                                             className={`w-full h-full object-cover ${
                                                 isSold
-                                                    ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                    : 'scale-100 group-hover:scale-[1.04]'
+                                                    ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
+                                                    : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
                                             }`}
                                         />
                                         {isSold && (

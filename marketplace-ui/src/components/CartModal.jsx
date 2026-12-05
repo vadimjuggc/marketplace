@@ -48,7 +48,7 @@ export default function CartModal({
                 setError('');
                 onClose();
                 if (typeof afterClose === 'function') afterClose();
-            }, 260);
+            }, 400);
         },
         [isClosing, onClose]
     );
@@ -123,14 +123,14 @@ export default function CartModal({
         <div
             onClick={() => handleClose()}
             className={`${
-                isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+                isClosing ? 'animate-drawer-backdrop-out' : 'animate-backdrop-in'
             } fixed inset-0 z-[65] flex justify-end bg-black/75 backdrop-blur-sm`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
                 className={`${
                     isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
-                } w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col`}
+                } w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -358,7 +358,7 @@ export default function CartModal({
                                                 ? `Оформить заказ (${availableItems.length})`
                                                 : 'Войти и оформить'}
                                     </span>
-                                    <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+                                    <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1 group-active:translate-x-1" />
                                 </button>
                             </div>
                         )}

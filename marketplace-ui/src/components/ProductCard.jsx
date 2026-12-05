@@ -83,7 +83,7 @@ export default function ProductCard({
         return (
             <div
                 onClick={onClick}
-                className="group relative flex items-start sm:items-center gap-3 sm:gap-4 border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/70 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer"
+                className="group relative flex items-start sm:items-center gap-3 sm:gap-4 border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/70 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.985] touch-manipulation cursor-pointer"
             >
                 <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0 transform-gpu">
                     <SmartImage
@@ -92,8 +92,8 @@ export default function ProductCard({
                         alt={product.title}
                         className={`w-full h-full object-cover ${
                             isSold
-                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                : 'scale-100 group-hover:scale-[1.04]'
+                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
+                                : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
                         }`}
                     />
                     {photoCount > 1 && !isSold && (
@@ -167,7 +167,7 @@ export default function ProductCard({
                                         : 'border-white/[0.08] bg-[#111114] text-zinc-400 hover:text-white hover:border-zinc-600'
                                 }`}
                             >
-                                <Scale size={15} className="transition-transform duration-200 hover:rotate-12" />
+                                <Scale size={15} className="transition-transform duration-200 hover:rotate-12 active:rotate-12" />
                             </button>
                         )}
 
@@ -210,7 +210,7 @@ export default function ProductCard({
     return (
         <div
             onClick={onClick}
-            className="group relative flex flex-col justify-between border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/75 rounded-xl sm:rounded-2xl overflow-hidden p-2.5 sm:p-3 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
+            className="group relative flex flex-col justify-between border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/75 rounded-xl sm:rounded-2xl overflow-hidden p-2.5 sm:p-3 transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.985] touch-manipulation cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
         >
             <div className="aspect-square w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#121216] mb-2 sm:mb-3 relative transform-gpu">
                 <SmartImage
@@ -219,8 +219,8 @@ export default function ProductCard({
                     alt={product.title}
                     className={`w-full h-full object-cover ${
                         isSold
-                            ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                            : 'scale-100 group-hover:scale-[1.04]'
+                            ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
+                            : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
                     }`}
                 />
 
@@ -244,7 +244,7 @@ export default function ProductCard({
                                     : 'bg-black/70 border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                             }`}
                         >
-                            <Scale size={13} className="transition-transform duration-200 hover:rotate-12" />
+                            <Scale size={13} className="transition-transform duration-200 hover:rotate-12 active:rotate-12" />
                         </button>
                     )}
 

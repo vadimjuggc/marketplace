@@ -59,6 +59,7 @@ export default function ProductDetailModal({
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
+    const touchStartXRef = useRef(null);
     const [isClosing, setIsClosing] = useState(false);
     const closeTimerRef = useRef(null);
     const lightboxTimerRef = useRef(null);
@@ -312,7 +313,7 @@ export default function ProductDetailModal({
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh]`}
+                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain`}
                 >
                     <button
                         type="button"
@@ -324,7 +325,25 @@ export default function ProductDetailModal({
                     </button>
 
                     <div className="md:w-[52%] bg-[#09090c] flex flex-col justify-between p-3 sm:p-4 border-b md:border-b-0 md:border-r border-white/[0.07] flex-shrink-0">
-                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] h-64 sm:h-80 md:h-auto md:min-h-[420px] max-h-[480px]">
+                        <div
+                            onTouchStart={(e) => {
+                                if (images.length <= 1) return;
+                                touchStartXRef.current = e.touches[0].clientX;
+                            }}
+                            onTouchEnd={(e) => {
+                                if (images.length <= 1 || touchStartXRef.current === null) return;
+                                const diff = touchStartXRef.current - e.changedTouches[0].clientX;
+                                touchStartXRef.current = null;
+                                if (Math.abs(diff) > 40) {
+                                    if (diff > 0) {
+                                        handleNextImage();
+                                    } else {
+                                        handlePrevImage();
+                                    }
+                                }
+                            }}
+                            className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] h-64 sm:h-80 md:h-auto md:min-h-[420px] max-h-[480px] touch-pan-y"
+                        >
                             {activeImageId && (
                                 <img
                                     src={mainImageUrl}
@@ -536,13 +555,13 @@ export default function ProductDetailModal({
                                                     <div
                                                         key={sim.id}
                                                         onClick={() => onSelectProduct && onSelectProduct(sim)}
-                                                        className="group rounded-xl border border-white/[0.07] bg-[#16161b] hover:border-zinc-500 p-1 sm:p-1.5 transition cursor-pointer"
+                                                        className="group rounded-xl border border-white/[0.07] bg-[#16161b] hover:border-zinc-500 p-1 sm:p-1.5 transition-[border-color,transform] duration-200 active:scale-[0.97] touch-manipulation cursor-pointer"
                                                     >
-                                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1 sm:mb-1.5">
+                                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1 sm:mb-1.5 transform-gpu">
                                                             <SmartImage
                                                                 src={simPhoto}
                                                                 alt={sim.title}
-                                                                className="w-full h-full object-cover group-hover:scale-105 transition"
+                                                                className="w-full h-full object-cover scale-100 group-hover:scale-105 group-active:scale-105"
                                                             />
                                                         </div>
                                                         <p className="text-[11px] sm:text-xs text-zinc-200 truncate font-medium">

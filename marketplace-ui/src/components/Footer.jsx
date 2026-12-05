@@ -39,7 +39,7 @@ export default function Footer({ onOpenTerms, onOpenCreate }) {
                             onClick={scrollToTop}
                             className="group btn-graphite inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/[0.09] bg-gradient-to-b from-zinc-800/60 to-zinc-900/90 text-xs font-medium text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
                         >
-                            <ArrowUp size={13} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
+                            <ArrowUp size={13} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-active:-translate-y-0.5" />
                             <span>Наверх</span>
                         </button>
                     </div>

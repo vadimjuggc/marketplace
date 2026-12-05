@@ -220,7 +220,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     return (
         <div
             onClick={() => handleClose()}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto overscroll-contain`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}

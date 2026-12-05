@@ -86,7 +86,7 @@ export default function MarketplaceHero({
                                 onClick={onCreateClick}
                                 className="group btn-sheen inline-flex items-center gap-2 bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:brightness-105 shadow-[0_4px_20px_rgba(255,255,255,0.12)] cursor-pointer"
                             >
-                                <Plus size={16} className="transition-transform duration-300 group-hover:rotate-90" />
+                                <Plus size={16} className="transition-transform duration-300 group-hover:rotate-90 group-active:rotate-90" />
                                 <span>Продать вещь</span>
                             </button>
                         </div>
@@ -100,7 +100,7 @@ export default function MarketplaceHero({
                                     key={pick.id}
                                     type="button"
                                     onClick={() => onQuickFilter(pick.action)}
-                                    className="group text-left p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-white/[0.09] bg-[#16161b]/90 hover:bg-[#1d1d24] hover:border-zinc-500/60 transition-[background-color,border-color,box-shadow] duration-200 hover:shadow-lg hover:shadow-black/40 active:scale-[0.98] cursor-pointer flex items-center justify-between gap-2"
+                                    className="group text-left p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-white/[0.09] bg-[#16161b]/90 hover:bg-[#1d1d24] hover:border-zinc-500/60 transition-[background-color,border-color,box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-black/40 active:scale-[0.97] touch-manipulation cursor-pointer flex items-center justify-between gap-2"
                                 >
                                     <div className="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0 w-full">
                                         <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 text-zinc-100 bg-zinc-800/90 border border-white/[0.1]">
@@ -117,7 +117,7 @@ export default function MarketplaceHero({
                                     </div>
                                     <ArrowRight
                                         size={15}
-                                        className="hidden sm:block text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-[color,transform] duration-200 flex-shrink-0"
+                                        className="hidden sm:block text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-active:translate-x-0.5 transition-[color,transform] duration-200 flex-shrink-0"
                                     />
                                 </button>
                             );
