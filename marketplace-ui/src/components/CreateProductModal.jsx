@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { X, Upload, Trash2, Pin, MapPin, Sparkles } from 'lucide-react';
 import { productApi } from '../api/endpoints';
 import { useToast } from '../hooks/useToast';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import { POPULAR_CITIES, extractErrorMessage } from '../utils/formatters';
 import { compressImageFile } from '../utils/imageCompression';
 
@@ -30,19 +31,9 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [isClosing, setIsClosing] = useState(false);
-    const closeTimerRef = useRef(null);
 
     const [showCitySuggestions, setShowCitySuggestions] = useState(false);
     const cityWrapperRef = useRef(null);
-
-    useEffect(() => {
-        return () => {
-            if (closeTimerRef.current) {
-                clearTimeout(closeTimerRef.current);
-            }
-        };
-    }, []);
 
     const resetForm = useCallback(() => {
         setPreviews((prev) => {
@@ -57,18 +48,13 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         setShowCitySuggestions(false);
     }, []);
 
-    const handleClose = useCallback(
-        (afterClose) => {
-            if (isClosing) return;
-            setIsClosing(true);
-            closeTimerRef.current = setTimeout(() => {
-                setIsClosing(false);
-                resetForm();
-                onClose();
-                if (afterClose) afterClose();
-            }, 260);
-        },
-        [isClosing, resetForm, onClose],
+    const { shouldRender, isVisible, handleClose } = useModalAnimation(
+        isOpen,
+        useCallback(() => {
+            resetForm();
+            onClose();
+        }, [resetForm, onClose]),
+        260,
     );
 
     useEffect(() => {
@@ -92,7 +78,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, handleClose]);
 
-    if (!isOpen && !isClosing) return null;
+    if (!shouldRender) return null;
 
     const handleCityChange = (e) => {
         const value = e.target.value;
@@ -220,11 +206,15 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     return (
         <div
             onClick={() => handleClose()}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto overscroll-contain`}
+            className={`fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4 overflow-y-auto overscroll-contain transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl my-auto`}
+                className={`w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl my-auto transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
+                }`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>

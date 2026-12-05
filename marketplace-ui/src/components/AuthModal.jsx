@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { X, Eye, EyeOff, Mail, ArrowLeft, RotateCw } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import { extractErrorMessage } from '../utils/formatters';
 
 const INITIAL_FORM_DATA = {
@@ -24,16 +25,6 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     const [cooldown, setCooldown] = useState(0);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
-    const closeTimerRef = useRef(null);
-
-    useEffect(() => {
-        return () => {
-            if (closeTimerRef.current) {
-                clearTimeout(closeTimerRef.current);
-            }
-        };
-    }, []);
 
     useEffect(() => {
         if (cooldown <= 0) return;
@@ -52,15 +43,14 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
         setError('');
     }, []);
 
-    const handleClose = useCallback(() => {
-        if (isClosing) return;
-        setIsClosing(true);
-        closeTimerRef.current = setTimeout(() => {
-            setIsClosing(false);
+    const { shouldRender, isVisible, handleClose } = useModalAnimation(
+        isOpen,
+        useCallback(() => {
             resetForm();
             onClose();
-        }, 260);
-    }, [isClosing, resetForm, onClose]);
+        }, [resetForm, onClose]),
+        260,
+    );
 
     useEffect(() => {
         if (!isOpen) return;
@@ -73,7 +63,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, handleClose]);
 
-    if (!isOpen && !isClosing) return null;
+    if (!shouldRender) return null;
 
     const handleSwitchMode = (registerMode) => {
         setIsRegister(registerMode);
@@ -177,12 +167,16 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
 
     return (
         <div
-            onClick={handleClose}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4`}
+            onClick={() => handleClose()}
+            className={`fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain`}
+                className={`w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
+                }`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>

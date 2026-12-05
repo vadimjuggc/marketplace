@@ -48,11 +48,18 @@ export default function ProfileView({
 
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [entered, setEntered] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     const closeTimerRef = useRef(null);
 
     useEffect(() => {
+        let id2 = 0;
+        const id1 = requestAnimationFrame(() => {
+            id2 = requestAnimationFrame(() => setEntered(true));
+        });
         return () => {
+            cancelAnimationFrame(id1);
+            cancelAnimationFrame(id2);
             if (closeTimerRef.current) {
                 clearTimeout(closeTimerRef.current);
             }
@@ -65,7 +72,7 @@ export default function ProfileView({
         closeTimerRef.current = setTimeout(() => {
             setIsClosing(false);
             onBack();
-        }, 200);
+        }, 240);
     };
 
     const hydrateOrderProducts = async (ordersList, isCancelled) => {
@@ -194,9 +201,11 @@ export default function ProfileView({
 
     return (
         <div
-            className={`${
-                isClosing ? 'animate-view-out' : 'animate-view-in'
-            } min-h-screen text-zinc-100 p-3 sm:p-4 md:p-8 max-w-6xl mx-auto w-full`}
+            className={`min-h-screen text-zinc-100 p-3.5 sm:p-4 md:p-8 pb-20 sm:pb-8 max-w-6xl mx-auto w-full transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                entered && !isClosing
+                    ? 'opacity-100'
+                    : 'opacity-0 translate-y-2'
+            }`}
         >
             <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-4 sm:pb-5 border-b border-white/[0.08]">
                 <button

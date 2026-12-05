@@ -7,7 +7,7 @@ export default function Footer({ onOpenTerms, onOpenCreate }) {
 
     return (
         <footer className="border-t border-white/[0.07] bg-gradient-to-b from-[#0b0b0e] to-[#070709] mt-10 sm:mt-16">
-            <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 pt-6 pb-20 sm:py-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 pb-5 sm:pb-6 border-b border-white/[0.06]">
                     <div className="space-y-2 max-w-md">
                         <span className="text-xl sm:text-2xl font-black tracking-tighter text-white inline-block">

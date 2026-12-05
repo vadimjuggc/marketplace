@@ -23,6 +23,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import SmartImage from './SmartImage';
 import {
     NO_PHOTO,
@@ -54,41 +55,33 @@ export default function ProductDetailModal({
 
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
-    const [isLightboxClosing, setIsLightboxClosing] = useState(false);
     const [zoom, setZoom] = useState(1);
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
     const touchStartXRef = useRef(null);
-    const [isClosing, setIsClosing] = useState(false);
-    const closeTimerRef = useRef(null);
-    const lightboxTimerRef = useRef(null);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        return () => {
-            if (closeTimerRef.current) {
-                clearTimeout(closeTimerRef.current);
-            }
-            if (lightboxTimerRef.current) {
-                clearTimeout(lightboxTimerRef.current);
-            }
-        };
+    const resetZoom = useCallback(() => {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        setIsDragging(false);
     }, []);
 
-    const handleClose = useCallback(
-        (afterClose) => {
-            if (isClosing) return;
-            setIsClosing(true);
-            closeTimerRef.current = setTimeout(() => {
-                setIsClosing(false);
-                onClose();
-                if (afterClose) afterClose();
-            }, 260);
-        },
-        [isClosing, onClose],
+    const { shouldRender, isVisible, handleClose } = useModalAnimation(isOpen, onClose, 260);
+    const {
+        shouldRender: showLightbox,
+        isVisible: lightboxVisible,
+        handleClose: closeLightbox,
+    } = useModalAnimation(
+        lightboxOpen,
+        useCallback(() => {
+            resetZoom();
+            setLightboxOpen(false);
+        }, [resetZoom]),
+        240,
     );
 
     const images = useMemo(
@@ -109,27 +102,10 @@ export default function ProductDetailModal({
         });
     }, [isOpen, images]);
 
-    const resetZoom = useCallback(() => {
-        setZoom(1);
-        setPan({ x: 0, y: 0 });
-        setIsDragging(false);
-    }, []);
-
     const openLightbox = useCallback(() => {
         resetZoom();
-        setIsLightboxClosing(false);
         setLightboxOpen(true);
     }, [resetZoom]);
-
-    const closeLightbox = useCallback(() => {
-        if (isLightboxClosing) return;
-        setIsLightboxClosing(true);
-        lightboxTimerRef.current = setTimeout(() => {
-            setIsLightboxClosing(false);
-            resetZoom();
-            setLightboxOpen(false);
-        }, 260);
-    }, [isLightboxClosing, resetZoom]);
 
     const selectImageIndex = useCallback(
         (idx) => {
@@ -180,7 +156,7 @@ export default function ProductDetailModal({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, handleClose]);
 
-    if ((!isOpen && !isClosing) || !product) return null;
+    if (!shouldRender || !product) return null;
 
     const isOwner = isOwnProduct(product, user);
     const activeImageId = images[activeImageIndex] || images[0];
@@ -309,11 +285,15 @@ export default function ProductDetailModal({
         <>
             <div
                 onClick={() => handleClose()}
-                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4`}
+                className={`fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 transform-gpu transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain`}
+                    className={`relative w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
+                    }`}
                 >
                     <button
                         type="button"
@@ -342,7 +322,7 @@ export default function ProductDetailModal({
                                     }
                                 }
                             }}
-                            className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] h-64 sm:h-80 md:h-auto md:min-h-[420px] max-h-[480px] touch-pan-y"
+                            className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-[#0e0e12] h-72 sm:h-80 md:h-auto md:min-h-[420px] max-h-[480px] touch-pan-y"
                         >
                             {activeImageId && (
                                 <img
@@ -579,23 +559,23 @@ export default function ProductDetailModal({
                             </div>
                         </div>
 
-                        <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-white/[0.07] space-y-2">
+                        <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 pb-2 sm:pb-0 border-t border-white/[0.07] space-y-2">
                             {isSold ? (
-                                <div className="flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-medium text-xs sm:text-sm">
+                                <div className="flex items-center justify-center gap-2 py-3 rounded-xl bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-medium text-sm">
                                     <CheckCircle size={16} className="text-emerald-400" />
                                     Товар уже продан
                                 </div>
                             ) : isOwner ? (
-                                <div className="text-center py-2.5 sm:py-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-zinc-300 text-xs sm:text-sm font-medium">
+                                <div className="text-center py-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-zinc-300 text-sm font-medium">
                                     Это ваше объявление
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                                <div className="grid grid-cols-2 gap-2.5">
                                     <button
                                         type="button"
                                         onClick={handleAddToCart}
                                         title={alreadyInCart ? 'Перейти в корзину' : undefined}
-                                        className={`btn-graphite w-full py-2.5 sm:py-3 rounded-xl font-semibold flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm cursor-pointer ${
+                                        className={`btn-graphite w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer ${
                                             alreadyInCart
                                                 ? 'bg-zinc-950/90 border border-emerald-400/70 text-emerald-300 hover:border-emerald-300'
                                                 : 'border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500'
@@ -628,10 +608,12 @@ export default function ProductDetailModal({
                 </div>
             </div>
 
-            {(lightboxOpen || isLightboxClosing) && activeImageId && (
+            {showLightbox && activeImageId && (
                 <div
-                    onClick={closeLightbox}
-                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-2.5 sm:p-4 select-none`}
+                    onClick={() => closeLightbox()}
+                    className={`fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-2.5 sm:p-4 select-none transform-gpu transition-opacity duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        lightboxVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}

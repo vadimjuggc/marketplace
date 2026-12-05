@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect } from 'react';
 import { X, Heart, Trash2, ShoppingBag, MapPin, Check } from 'lucide-react';
 import { imageApi } from '../api/endpoints';
 import { useFavorites } from '../hooks/useFavorites';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import { NO_PHOTO, formatPrice, isOwnProduct, isProductSold } from '../utils/formatters';
 
 export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOpenCart }) {
@@ -13,27 +14,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
     const { user } = useAuth();
     const { toast } = useToast();
 
-    const [isClosing, setIsClosing] = useState(false);
-    const closeTimerRef = useRef(null);
-
-    useEffect(() => {
-        return () => {
-            if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-        };
-    }, []);
-
-    const handleClose = useCallback(
-        (afterClose) => {
-            if (isClosing) return;
-            setIsClosing(true);
-            closeTimerRef.current = setTimeout(() => {
-                setIsClosing(false);
-                onClose();
-                if (typeof afterClose === 'function') afterClose();
-            }, 400);
-        },
-        [isClosing, onClose]
-    );
+    const { shouldRender, isVisible, handleClose } = useModalAnimation(isOpen, onClose, 380);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -44,7 +25,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [isOpen, handleClose]);
 
-    if (!isOpen && !isClosing) return null;
+    if (!shouldRender) return null;
 
     const handleMoveToCart = (e, product) => {
         e.stopPropagation();
@@ -65,15 +46,15 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
     return (
         <div
             onClick={() => handleClose()}
-            className={`${
-                isClosing ? 'animate-drawer-backdrop-out' : 'animate-backdrop-in'
-            } fixed inset-0 z-[65] flex justify-end bg-black/75 backdrop-blur-sm`}
+            className={`fixed inset-0 z-[65] flex justify-end bg-black/75 backdrop-blur-sm transform-gpu transition-opacity duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className={`${
-                    isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
-                } w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain`}
+                className={`w-full max-w-md h-[100dvh] border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isVisible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
+                }`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
