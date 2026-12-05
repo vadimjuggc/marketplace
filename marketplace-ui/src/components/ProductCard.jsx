@@ -83,9 +83,9 @@ export default function ProductCard({
         return (
             <div
                 onClick={onClick}
-                className="group relative flex items-center gap-4 border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0f0f12]/95 hover:from-[#1d1d23] hover:to-[#131317] hover:border-zinc-600/70 rounded-2xl p-3.5 transition duration-200 cursor-pointer"
+                className="group relative flex items-center gap-4 border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/70 rounded-2xl p-3.5 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer"
             >
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0">
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0 transform-gpu">
                     <SmartImage
                         key={photo}
                         src={photo}
@@ -93,7 +93,7 @@ export default function ProductCard({
                         className={`w-full h-full object-cover ${
                             isSold
                                 ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                : 'group-hover:scale-[1.04]'
+                                : 'scale-100 group-hover:scale-[1.04]'
                         }`}
                     />
                     {photoCount > 1 && !isSold && (
@@ -208,9 +208,9 @@ export default function ProductCard({
     return (
         <div
             onClick={onClick}
-            className="group relative flex flex-col justify-between border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:from-[#1d1d23] hover:to-[#131317] hover:border-zinc-600/75 rounded-2xl overflow-hidden p-3 transition duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
+            className="group relative flex flex-col justify-between border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600/75 rounded-2xl overflow-hidden p-3 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
         >
-            <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-3 relative">
+            <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-3 relative transform-gpu">
                 <SmartImage
                     key={photo}
                     src={photo}
@@ -218,7 +218,7 @@ export default function ProductCard({
                     className={`w-full h-full object-cover ${
                         isSold
                             ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                            : 'group-hover:scale-[1.04]'
+                            : 'scale-100 group-hover:scale-[1.04]'
                     }`}
                 />
 

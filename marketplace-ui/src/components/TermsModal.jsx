@@ -1,16 +1,48 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 
 export default function TermsModal({ isOpen, onClose }) {
-    if (!isOpen) return null;
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        closeTimerRef.current = setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 180);
+    }, [isClosing, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     return (
         <div
-            onClick={onClose}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={handleClose}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-lg rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl flex flex-col max-h-[85vh]"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-lg rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl flex flex-col max-h-[85vh]`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -19,7 +51,7 @@ export default function TermsModal({ isOpen, onClose }) {
                     </div>
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={handleClose}
                         className="text-zinc-400 hover:text-white transition cursor-pointer"
                     >
                         <X size={20} />
@@ -66,7 +98,7 @@ export default function TermsModal({ isOpen, onClose }) {
                 <div className="pt-4 border-t border-white/[0.08] flex justify-end">
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={handleClose}
                         className="btn-sheen bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 font-semibold text-sm px-5 py-2.5 rounded-xl hover:brightness-105 transition cursor-pointer"
                     >
                         Понятно

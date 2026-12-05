@@ -16,7 +16,7 @@ export default function SmartImage({
 
     return (
         <div
-            className={`relative w-full h-full overflow-hidden bg-[#121216] flex items-center justify-center ${wrapperClassName}`}
+            className={`relative w-full h-full overflow-hidden bg-[#121216] flex items-center justify-center transform-gpu ${wrapperClassName}`}
         >
             {!loaded && (
                 <div className="absolute inset-0 bg-gradient-to-br from-zinc-800/70 via-zinc-900 to-zinc-800/50 animate-pulse" />
@@ -34,7 +34,7 @@ export default function SmartImage({
                     }
                     setLoaded(true);
                 }}
-                className={`${className} transition-[opacity,transform] duration-300 ease-out ${
+                className={`${className} transform-gpu will-change-transform [backface-visibility:hidden] transition-[opacity,transform] duration-300 ease-out ${
                     loaded ? 'opacity-100' : 'opacity-0'
                 }`}
             />

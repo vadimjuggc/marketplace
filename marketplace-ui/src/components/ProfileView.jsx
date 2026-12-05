@@ -356,16 +356,16 @@ export default function ProfileView({
                                     <div
                                         key={p.id}
                                         onClick={() => onSelectProduct(p)}
-                                        className="relative border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition duration-200 flex flex-col justify-between group cursor-pointer"
+                                        className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
                                     >
-                                        <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative">
+                                        <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                             <SmartImage
                                                 src={photo}
                                                 alt={p.title}
                                                 className={`w-full h-full object-cover ${
                                                     isSold
                                                         ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                        : 'group-hover:scale-[1.04]'
+                                                        : 'scale-100 group-hover:scale-[1.04]'
                                                 }`}
                                             />
                                             {isSold && (
@@ -497,16 +497,16 @@ export default function ProfileView({
                                 <div
                                     key={p.id}
                                     onClick={() => onSelectProduct(p)}
-                                    className="relative border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition flex flex-col justify-between group cursor-pointer"
+                                    className="relative border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition-[background-color,border-color] duration-200 flex flex-col justify-between group cursor-pointer"
                                 >
-                                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative">
+                                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                         <SmartImage
                                             src={photo}
                                             alt={p.title}
                                             className={`w-full h-full object-cover ${
                                                 isSold
                                                     ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                    : 'group-hover:scale-[1.04]'
+                                                    : 'scale-100 group-hover:scale-[1.04]'
                                             }`}
                                         />
                                         {isSold && (

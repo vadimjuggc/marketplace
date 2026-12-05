@@ -54,12 +54,14 @@ export default function ProductDetailModal({
 
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
+    const [isLightboxClosing, setIsLightboxClosing] = useState(false);
     const [zoom, setZoom] = useState(1);
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, moved: false });
     const [isClosing, setIsClosing] = useState(false);
     const closeTimerRef = useRef(null);
+    const lightboxTimerRef = useRef(null);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -68,6 +70,9 @@ export default function ProductDetailModal({
         return () => {
             if (closeTimerRef.current) {
                 clearTimeout(closeTimerRef.current);
+            }
+            if (lightboxTimerRef.current) {
+                clearTimeout(lightboxTimerRef.current);
             }
         };
     }, []);
@@ -111,13 +116,19 @@ export default function ProductDetailModal({
 
     const openLightbox = useCallback(() => {
         resetZoom();
+        setIsLightboxClosing(false);
         setLightboxOpen(true);
     }, [resetZoom]);
 
     const closeLightbox = useCallback(() => {
-        resetZoom();
-        setLightboxOpen(false);
-    }, [resetZoom]);
+        if (isLightboxClosing) return;
+        setIsLightboxClosing(true);
+        lightboxTimerRef.current = setTimeout(() => {
+            setIsLightboxClosing(false);
+            resetZoom();
+            setLightboxOpen(false);
+        }, 180);
+    }, [isLightboxClosing, resetZoom]);
 
     const selectImageIndex = useCallback(
         (idx) => {
@@ -589,10 +600,10 @@ export default function ProductDetailModal({
                 </div>
             </div>
 
-            {lightboxOpen && activeImageId && (
+            {(lightboxOpen || isLightboxClosing) && activeImageId && (
                 <div
                     onClick={closeLightbox}
-                    className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none"
+                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none`}
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}

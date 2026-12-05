@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Eye, EyeOff, Mail, ArrowLeft, RotateCw } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -24,6 +24,16 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     const [cooldown, setCooldown] = useState(0);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (cooldown <= 0) return;
@@ -33,21 +43,37 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
         return () => clearInterval(timer);
     }, [cooldown]);
 
-    if (!isOpen) return null;
-
-    const resetForm = () => {
+    const resetForm = useCallback(() => {
         setFormData(INITIAL_FORM_DATA);
         setRegisterStep('form');
         setAgreedToTerms(false);
         setShowPassword(false);
         setCooldown(0);
         setError('');
-    };
+    }, []);
 
-    const handleClose = () => {
-        resetForm();
-        onClose();
-    };
+    const handleClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        closeTimerRef.current = setTimeout(() => {
+            setIsClosing(false);
+            resetForm();
+            onClose();
+        }, 180);
+    }, [isClosing, resetForm, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     const handleSwitchMode = (registerMode) => {
         setIsRegister(registerMode);
@@ -90,8 +116,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
                     password: formData.password,
                 });
                 toast.success(`С возвращением, @${res?.nickName}!`);
-                resetForm();
-                onClose();
+                handleClose();
             } catch (err) {
                 setError(extractErrorMessage(err, 'Неверный логин или пароль'));
             } finally {
@@ -142,8 +167,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
                 code: cleanCode,
             });
             toast.success(`Добро пожаловать на Stash, @${res?.nickName || formData.nickName.trim()}!`);
-            resetForm();
-            onClose();
+            handleClose();
         } catch (err) {
             setError(extractErrorMessage(err, 'Неверный код подтверждения'));
         } finally {
@@ -154,11 +178,11 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     return (
         <div
             onClick={handleClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>

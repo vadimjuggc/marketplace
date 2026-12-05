@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
 export default function ConfirmModal({
@@ -11,16 +12,47 @@ export default function ConfirmModal({
     onConfirm,
     onCancel,
 }) {
-    if (!isOpen) return null;
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleClose = useCallback(() => {
+        if (isClosing || loading) return;
+        setIsClosing(true);
+        closeTimerRef.current = setTimeout(() => {
+            setIsClosing(false);
+            onCancel();
+        }, 180);
+    }, [isClosing, loading, onCancel]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     return (
         <div
-            onClick={onCancel}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={handleClose}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-sm rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-sm rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl`}
             >
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -37,7 +69,7 @@ export default function ConfirmModal({
                     </div>
                     <button
                         type="button"
-                        onClick={onCancel}
+                        onClick={handleClose}
                         className="text-zinc-400 hover:text-white transition cursor-pointer"
                     >
                         <X size={18} />
@@ -51,7 +83,7 @@ export default function ConfirmModal({
                 <div className="mt-6 flex items-center justify-end gap-2.5">
                     <button
                         type="button"
-                        onClick={onCancel}
+                        onClick={handleClose}
                         disabled={loading}
                         className="btn-graphite px-4 py-2.5 rounded-xl border border-white/[0.08] bg-[#16161b] text-sm font-medium text-zinc-300 hover:text-white hover:border-zinc-500 cursor-pointer disabled:opacity-50"
                     >

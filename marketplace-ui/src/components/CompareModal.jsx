@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Scale, ShoppingBag, Check, Trash2 } from 'lucide-react';
 import { imageApi } from '../api/endpoints';
 import { useCart } from '../hooks/useCart';
@@ -22,8 +23,42 @@ export default function CompareModal({
     const { addToCart, isInCart } = useCart();
     const { user } = useAuth();
     const { toast } = useToast();
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                onClose();
+                if (afterClose) afterClose();
+            }, 180);
+        },
+        [isClosing, onClose],
+    );
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     const minPrice = items.length > 0 ? Math.min(...items.map((i) => Number(i.price || 0))) : null;
 
@@ -38,12 +73,12 @@ export default function CompareModal({
 
     return (
         <div
-            onClick={onClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => handleClose()}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl flex flex-col max-h-[88vh]"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-4xl rounded-2xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 shadow-2xl flex flex-col max-h-[88vh]`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
@@ -62,7 +97,7 @@ export default function CompareModal({
                         {items.length > 0 && (
                             <button
                                 type="button"
-                                onClick={onClearAll}
+                                onClick={() => handleClose(() => onClearAll && onClearAll())}
                                 className="text-xs text-zinc-400 hover:text-red-400 transition px-2.5 py-1.5 cursor-pointer"
                             >
                                 Очистить все
@@ -70,7 +105,7 @@ export default function CompareModal({
                         )}
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={() => handleClose()}
                             className="btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                         >
                             <X size={20} />
@@ -101,10 +136,7 @@ export default function CompareModal({
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div
-                                                        onClick={() => {
-                                                            onClose();
-                                                            onSelectProduct(item);
-                                                        }}
+                                                        onClick={() => handleClose(() => onSelectProduct(item))}
                                                         className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
                                                     >
                                                         <img

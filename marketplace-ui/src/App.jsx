@@ -1154,9 +1154,9 @@ export default function App() {
                                             <div
                                                 key={item.id}
                                                 onClick={() => handleOpenProduct(item)}
-                                                className="w-36 sm:w-40 flex-shrink-0 group border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#0e0e11] hover:border-zinc-600 rounded-xl p-2 transition cursor-pointer"
+                                                className="w-36 sm:w-40 flex-shrink-0 group border border-white/[0.07] bg-[#141418] hover:bg-[#19191f] hover:border-zinc-600 rounded-xl p-2 transition-[background-color,border-color] duration-200 cursor-pointer"
                                             >
-                                                <div className="relative aspect-square rounded-lg overflow-hidden bg-[#121216] mb-2">
+                                                <div className="relative aspect-square rounded-lg overflow-hidden bg-[#121216] mb-2 transform-gpu">
                                                     <SmartImage
                                                         key={`${photo}-${catalogSyncKey}`}
                                                         src={photo}
@@ -1164,7 +1164,7 @@ export default function App() {
                                                         className={`w-full h-full object-cover ${
                                                             sold
                                                                 ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07]'
-                                                                : 'group-hover:scale-[1.05]'
+                                                                : 'scale-100 group-hover:scale-[1.05]'
                                                         }`}
                                                     />
                                                     {sold && (

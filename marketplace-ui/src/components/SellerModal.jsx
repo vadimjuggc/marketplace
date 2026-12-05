@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
     X,
     Calendar,
@@ -31,6 +31,40 @@ export default function SellerModal({
     const [error, setError] = useState('');
     const [localSearch, setLocalSearch] = useState('');
     const [sortBy, setSortBy] = useState('newest');
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                onClose();
+                if (afterClose) afterClose();
+            }, 180);
+        },
+        [isClosing, onClose],
+    );
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
 
     useEffect(() => {
         if (!isOpen || !nickName || !isAuthenticated) return;
@@ -92,7 +126,7 @@ export default function SellerModal({
         });
     }, [allProducts, localSearch, sortBy]);
 
-    if (!isOpen || !nickName) return null;
+    if ((!isOpen && !isClosing) || !nickName) return null;
 
     const formattedDate = seller?.registeredAt
         ? new Date(seller.registeredAt).toLocaleDateString('ru-RU', {
@@ -115,12 +149,12 @@ export default function SellerModal({
 
     return (
         <div
-            onClick={onClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => handleClose()}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl flex flex-col max-h-[88vh]"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl flex flex-col max-h-[88vh]`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div className="flex items-center gap-3">
@@ -143,7 +177,7 @@ export default function SellerModal({
                         </button>
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={() => handleClose()}
                             className="btn-graphite p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                         >
                             <X size={20} />
@@ -166,10 +200,7 @@ export default function SellerModal({
                                 {onOpenAuth && (
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            onClose();
-                                            onOpenAuth();
-                                        }}
+                                        onClick={() => handleClose(() => onOpenAuth())}
                                         className="btn-sheen inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white to-zinc-300 text-zinc-950 text-xs font-semibold cursor-pointer flex-shrink-0"
                                     >
                                         <LogIn size={14} />
@@ -258,7 +289,7 @@ export default function SellerModal({
                                                 onClick={() => onSelectProduct(p)}
                                                 className="group border border-white/[0.07] bg-gradient-to-b from-[#1a1a20] to-[#111115] hover:border-zinc-500 rounded-xl overflow-hidden p-2.5 transition cursor-pointer flex flex-col justify-between"
                                             >
-                                                <div className="aspect-square w-full rounded-lg overflow-hidden bg-black mb-2 relative">
+                                                <div className="aspect-square w-full rounded-lg overflow-hidden bg-black mb-2 relative transform-gpu">
                                                     <img
                                                         src={photo}
                                                         alt={p.title}
@@ -266,7 +297,7 @@ export default function SellerModal({
                                                             e.currentTarget.onerror = null;
                                                             e.currentTarget.src = NO_PHOTO;
                                                         }}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                        className="w-full h-full object-cover scale-100 group-hover:scale-105 transform-gpu will-change-transform [backface-visibility:hidden] transition-transform duration-300 ease-out"
                                                     />
                                                 </div>
 

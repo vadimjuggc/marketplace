@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { X, Upload, Trash2, Pin, MapPin, Sparkles } from 'lucide-react';
 import { productApi } from '../api/endpoints';
 import { useToast } from '../hooks/useToast';
@@ -30,29 +30,46 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
     const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
 
     const [showCitySuggestions, setShowCitySuggestions] = useState(false);
     const cityWrapperRef = useRef(null);
 
-    const revokeAllPreviews = (urls) => {
-        urls.forEach((url) => URL.revokeObjectURL(url));
-    };
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
 
-    const resetForm = () => {
-        revokeAllPreviews(previews);
+    const resetForm = useCallback(() => {
+        setPreviews((prev) => {
+            prev.forEach((url) => URL.revokeObjectURL(url));
+            return [];
+        });
         setFormData(INITIAL_FORM_DATA);
         setImageFiles([]);
-        setPreviews([]);
         setCoverIndex(0);
         setError('');
         setIsDragging(false);
         setShowCitySuggestions(false);
-    };
+    }, []);
 
-    const handleClose = () => {
-        resetForm();
-        onClose();
-    };
+    const handleClose = useCallback(
+        (afterClose) => {
+            if (isClosing) return;
+            setIsClosing(true);
+            closeTimerRef.current = setTimeout(() => {
+                setIsClosing(false);
+                resetForm();
+                onClose();
+                if (afterClose) afterClose();
+            }, 180);
+        },
+        [isClosing, resetForm, onClose],
+    );
 
     useEffect(() => {
         const handleClickOutside = (e) => {
@@ -64,7 +81,18 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, handleClose]);
+
+    if (!isOpen && !isClosing) return null;
 
     const handleCityChange = (e) => {
         const value = e.target.value;
@@ -181,9 +209,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         try {
             await productApi.create(body);
             toast.success('Объявление успешно опубликовано!');
-            resetForm();
-            onCreated();
-            onClose();
+            handleClose(() => onCreated && onCreated());
         } catch (err) {
             setError(extractErrorMessage(err, 'Не удалось опубликовать товар'));
         } finally {
@@ -193,12 +219,12 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
 
     return (
         <div
-            onClick={handleClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={() => handleClose()}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-fade-scale-in w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl my-8"
+                className={`${isClosing ? 'animate-fade-scale-out' : 'animate-fade-scale-in'} w-full max-w-lg border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-6 rounded-2xl shadow-2xl my-8`}
             >
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                     <div>
@@ -211,7 +237,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                     </div>
                     <button
                         type="button"
-                        onClick={handleClose}
+                        onClick={() => handleClose()}
                         className="btn-graphite p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
                     >
                         <X size={20} />
@@ -225,7 +251,6 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                 )}
 
                 <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                    {/* Photos with Drag & Drop */}
                     <div
                         onDragOver={(e) => {
                             e.preventDefault();
