@@ -17,6 +17,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
 import ConfirmModal from './ConfirmModal';
+import SmartImage from './SmartImage';
 import {
     NO_PHOTO,
     ORDER_STATUS_META,
@@ -220,7 +221,7 @@ export default function ProfileView({
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                 <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171c] to-[#0f0f12] p-4">
                     <div className="flex items-center justify-between text-xs text-zinc-400">
-                        <span>Активные лоты</span>
+                        <span>Активные товары</span>
                         <Package size={15} className="text-zinc-400" />
                     </div>
                     <div className="text-2xl font-black text-white mt-1.5 tabular-nums">{stats.activeCount}</div>
@@ -357,19 +358,17 @@ export default function ProfileView({
                                         onClick={() => onSelectProduct(p)}
                                         className="relative border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition duration-200 flex flex-col justify-between group cursor-pointer"
                                     >
-                                        <div className="aspect-square w-full rounded-xl overflow-hidden bg-black mb-2.5 relative">
-                                            <img
+                                        <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative">
+                                            <SmartImage
                                                 src={photo}
                                                 alt={p.title}
-                                                onError={(e) => {
-                                                    e.currentTarget.onerror = null;
-                                                    e.currentTarget.src = NO_PHOTO;
-                                                }}
-                                                className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300 ease-out"
+                                                className={`w-full h-full object-cover transition duration-300 ease-out ${
+                                                    isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.03]'
+                                                }`}
                                             />
                                             {isSold && (
-                                                <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px] flex items-center justify-center">
-                                                    <span className="text-xs font-medium text-emerald-300 bg-zinc-900/95 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">
+                                                <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
+                                                    <span className="text-xs font-medium text-emerald-300 bg-zinc-950/90 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">
                                                         Продано
                                                     </span>
                                                 </div>
@@ -498,19 +497,17 @@ export default function ProfileView({
                                     onClick={() => onSelectProduct(p)}
                                     className="relative border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:border-zinc-500 rounded-2xl overflow-hidden p-2.5 transition flex flex-col justify-between group cursor-pointer"
                                 >
-                                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-black mb-2.5 relative">
-                                        <img
+                                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative">
+                                        <SmartImage
                                             src={photo}
                                             alt={p.title}
-                                            onError={(e) => {
-                                                e.currentTarget.onerror = null;
-                                                e.currentTarget.src = NO_PHOTO;
-                                            }}
-                                            className="w-full h-full object-cover group-hover:scale-[1.03] transition"
+                                            className={`w-full h-full object-cover transition ${
+                                                isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.03]'
+                                            }`}
                                         />
                                         {isSold && (
-                                            <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px] flex items-center justify-center">
-                                                <span className="text-xs font-medium text-zinc-200 bg-zinc-900/95 border border-white/15 px-2.5 py-0.5 rounded-md">
+                                            <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
+                                                <span className="text-xs font-medium text-zinc-100 bg-zinc-950/90 border border-white/15 px-2.5 py-0.5 rounded-md">
                                                     Продано
                                                 </span>
                                             </div>
@@ -546,7 +543,7 @@ export default function ProfileView({
                 danger
                 loading={deleting}
                 title="Удалить объявление?"
-                description="Лот будет удалён без возможности восстановления. Это действие нельзя отменить."
+                description="Объявление будет удалено без возможности восстановления. Это действие нельзя отменить."
                 confirmText="Удалить"
                 onCancel={() => !deleting && setConfirmDeleteId(null)}
                 onConfirm={handleConfirmDelete}

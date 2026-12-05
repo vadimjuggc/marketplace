@@ -3,6 +3,7 @@ import { X, Upload, Trash2, Pin, MapPin, Sparkles } from 'lucide-react';
 import { productApi } from '../api/endpoints';
 import { useToast } from '../hooks/useToast';
 import { POPULAR_CITIES, extractErrorMessage } from '../utils/formatters';
+import { compressImageFile } from '../utils/imageCompression';
 
 const MAX_IMAGES = 5;
 const QUICK_TAGS = [
@@ -82,7 +83,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         c.toLowerCase().includes(formData.city.trim().toLowerCase())
     );
 
-    const processIncomingFiles = (incoming) => {
+    const processIncomingFiles = async (incoming) => {
         const validImages = incoming.filter((f) => f.type.startsWith('image/'));
         if (validImages.length !== incoming.length) {
             setError('Допускаются только файлы изображений');
@@ -95,8 +96,9 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
         }
 
         setError('');
-        setImageFiles((prev) => [...prev, ...validImages]);
-        setPreviews((prev) => [...prev, ...validImages.map((file) => URL.createObjectURL(file))]);
+        const prepared = await Promise.all(validImages.map((file) => compressImageFile(file)));
+        setImageFiles((prev) => [...prev, ...prepared]);
+        setPreviews((prev) => [...prev, ...prepared.map((file) => URL.createObjectURL(file))]);
     };
 
     const handleImageChange = (e) => {
@@ -325,8 +327,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                             type="text"
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
-                            placeholder="Например: Куртка Carhartt Detroit M"
+                            className="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 transition"
                         />
                     </div>
 

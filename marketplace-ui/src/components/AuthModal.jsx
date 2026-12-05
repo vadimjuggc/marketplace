@@ -219,8 +219,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
                                         type={showPassword ? 'text' : 'password'}
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        placeholder="••••••••"
-                                        className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-4 pr-10 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
+                                        className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-4 pr-10 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 transition"
                                     />
                                     <button
                                         type="button"
@@ -272,8 +271,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
                                         type={showPassword ? 'text' : 'password'}
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        placeholder="••••••••"
-                                        className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-4 pr-10 py-3 text-white text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
+                                        className="w-full bg-[#111115] border border-white/[0.08] rounded-xl pl-4 pr-10 py-3 text-white text-sm focus:outline-none focus:border-zinc-500 transition"
                                     />
                                     <button
                                         type="button"

@@ -39,6 +39,7 @@ import TermsModal from './components/TermsModal';
 import MarketplaceHero from './components/MarketplaceHero';
 import CatalogSkeleton from './components/CatalogSkeleton';
 import Footer from './components/Footer';
+import SmartImage from './components/SmartImage';
 import {
     CATEGORIES,
     NO_PHOTO,
@@ -367,14 +368,7 @@ export default function App() {
         }
     };
 
-    const availableCities = useMemo(() => {
-        const extra = products
-            .map((p) => p.city?.trim())
-            .filter(Boolean)
-            .filter((c) => !BASE_CITIES.some((b) => b.toLowerCase() === c.toLowerCase()));
-        const uniqueExtra = [...new Set(extra)];
-        return ['', ...BASE_CITIES, ...uniqueExtra];
-    }, [products]);
+    const availableCities = useMemo(() => ['', ...BASE_CITIES], []);
 
     const categoryCounts = useMemo(() => {
         const counts = {};
@@ -1126,19 +1120,17 @@ export default function App() {
                                                 onClick={() => handleOpenProduct(item)}
                                                 className="w-36 sm:w-40 flex-shrink-0 group border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#0e0e11] hover:border-zinc-600 rounded-xl p-2 transition cursor-pointer"
                                             >
-                                                <div className="relative aspect-square rounded-lg overflow-hidden bg-black mb-2">
-                                                    <img
+                                                <div className="relative aspect-square rounded-lg overflow-hidden bg-[#121216] mb-2">
+                                                    <SmartImage
                                                         src={photo}
                                                         alt={item.title}
-                                                        onError={(e) => {
-                                                            e.currentTarget.onerror = null;
-                                                            e.currentTarget.src = NO_PHOTO;
-                                                        }}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                        className={`w-full h-full object-cover transition duration-300 ${
+                                                            sold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-105'
+                                                        }`}
                                                     />
                                                     {sold && (
-                                                        <div className="absolute inset-0 bg-black/65 backdrop-blur-[1px] flex items-center justify-center">
-                                                            <span className="text-[11px] font-medium text-zinc-200 bg-zinc-900/90 border border-white/15 px-2 py-0.5 rounded-md">
+                                                        <div className="absolute inset-0 rounded-lg bg-black/55 flex items-center justify-center">
+                                                            <span className="text-[11px] font-medium text-zinc-100 bg-zinc-950/90 border border-white/15 px-2 py-0.5 rounded-md">
                                                                 Продано
                                                             </span>
                                                         </div>

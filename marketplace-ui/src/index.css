@@ -27,7 +27,6 @@
   }
 }
 
-/* Custom sleek graphite scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -55,14 +54,23 @@
   scrollbar-width: none;
 }
 
-@keyframes slideInRight {
+@keyframes backdropFadeIn {
   from {
     opacity: 0;
-    transform: translateX(20px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.4;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -74,6 +82,17 @@
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes photoFadeIn {
+  from {
+    opacity: 0.3;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -92,34 +111,27 @@
   }
 }
 
-@keyframes softPing {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-  }
+.animate-backdrop-in {
+  animation: backdropFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.animate-slide-in-right {
-  animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-drawer-in {
+  animation: drawerSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .animate-fade-scale-in {
-  animation: fadeScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-photo-in {
+  animation: photoFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-heart-pop {
   animation: heartPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Tactile silver-graphite CTA sheen sweep */
 .btn-sheen {
   position: relative;
   overflow: hidden;
@@ -149,7 +161,6 @@
   transform: scale(0.97);
 }
 
-/* Subtle dark graphite surface button press & highlight */
 .btn-graphite {
   transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }

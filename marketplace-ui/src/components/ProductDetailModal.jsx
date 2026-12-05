@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     X,
     MapPin,
@@ -20,6 +20,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
+import SmartImage from './SmartImage';
 import {
     NO_PHOTO,
     formatPrice,
@@ -52,12 +53,23 @@ export default function ProductDetailModal({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const images =
-        product?.imageIds && product.imageIds.length > 0
-            ? product.imageIds
-            : product?.previewImageId
-                ? [product.previewImageId]
-                : [];
+    const images = useMemo(
+        () =>
+            product?.imageIds && product.imageIds.length > 0
+                ? product.imageIds
+                : product?.previewImageId
+                    ? [product.previewImageId]
+                    : [],
+        [product]
+    );
+
+    useEffect(() => {
+        if (!isOpen || images.length <= 1) return;
+        images.forEach((id) => {
+            const preload = new Image();
+            preload.src = imageApi.getUrl(id);
+        });
+    }, [isOpen, images]);
 
     const handlePrevImage = useCallback(
         (e) => {
@@ -174,18 +186,14 @@ export default function ProductDetailModal({
                     onClick={(e) => e.stopPropagation()}
                     className="animate-fade-scale-in w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh]"
                 >
-                    {/* Gallery Column */}
                     <div className="md:w-1/2 bg-[#08080a] flex flex-col justify-between p-4 border-b md:border-b-0 md:border-r border-white/[0.07]">
-                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden min-h-[280px] sm:min-h-[340px]">
-                            <img
+                        <div className="relative group/gallery w-full flex-1 flex items-center justify-center overflow-hidden min-h-[280px] sm:min-h-[340px] rounded-xl bg-[#101014]">
+                            <SmartImage
+                                key={mainImageUrl}
                                 src={mainImageUrl}
                                 alt={product.title}
                                 onClick={() => activeImageId && setLightboxOpen(true)}
-                                onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src = NO_PHOTO;
-                                }}
-                                className={`w-full h-full object-contain max-h-[400px] rounded-xl transition-opacity duration-200 select-none ${
+                                className={`animate-photo-in w-full h-full object-contain max-h-[400px] select-none ${
                                     activeImageId ? 'cursor-zoom-in' : ''
                                 }`}
                             />
@@ -195,7 +203,7 @@ export default function ProductDetailModal({
                                     type="button"
                                     onClick={() => setLightboxOpen(true)}
                                     title="Увеличить фото"
-                                    className="btn-graphite absolute top-2 right-2 w-8 h-8 rounded-lg bg-black/75 border border-white/15 text-zinc-300 hover:text-white flex items-center justify-center backdrop-blur-sm opacity-80 sm:opacity-0 sm:group-hover/gallery:opacity-100 cursor-pointer"
+                                    className="btn-graphite absolute top-2.5 right-2.5 w-8 h-8 rounded-xl bg-black/65 border border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 flex items-center justify-center backdrop-blur-md opacity-85 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all duration-200 cursor-pointer"
                                 >
                                     <Maximize2 size={15} />
                                 </button>
@@ -206,21 +214,27 @@ export default function ProductDetailModal({
                                     <button
                                         type="button"
                                         onClick={handlePrevImage}
-                                        className="btn-graphite absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/75 border border-white/15 text-zinc-200 hover:text-white hover:bg-black flex items-center justify-center backdrop-blur-sm opacity-80 group-hover/gallery:opacity-100 cursor-pointer"
+                                        className="group/arrow absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:-translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
                                         title="Предыдущее фото"
                                     >
-                                        <ChevronLeft size={18} />
+                                        <ChevronLeft
+                                            size={18}
+                                            className="transition-transform duration-200 group-hover/arrow:-translate-x-0.5"
+                                        />
                                     </button>
                                     <button
                                         type="button"
                                         onClick={handleNextImage}
-                                        className="btn-graphite absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/75 border border-white/15 text-zinc-200 hover:text-white hover:bg-black flex items-center justify-center backdrop-blur-sm opacity-80 group-hover/gallery:opacity-100 cursor-pointer"
+                                        className="group/arrow absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 border border-white/20 text-zinc-100 hover:text-white hover:bg-black/90 hover:border-white/35 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center backdrop-blur-md opacity-90 sm:opacity-0 sm:translate-x-1.5 sm:group-hover/gallery:opacity-100 sm:group-hover/gallery:translate-x-0 cursor-pointer shadow-lg"
                                         title="Следующее фото"
                                     >
-                                        <ChevronRight size={18} />
+                                        <ChevronRight
+                                            size={18}
+                                            className="transition-transform duration-200 group-hover/arrow:translate-x-0.5"
+                                        />
                                     </button>
 
-                                    <div className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-lg bg-black/75 border border-white/10 text-xs font-medium text-zinc-200 tabular-nums backdrop-blur-sm">
+                                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/75 border border-white/15 text-xs font-medium text-zinc-100 tabular-nums backdrop-blur-md">
                                         {activeImageIndex + 1} / {images.length}
                                     </div>
                                 </>
@@ -234,13 +248,13 @@ export default function ProductDetailModal({
                                         key={id}
                                         type="button"
                                         onClick={() => setActiveImageIndex(index)}
-                                        className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition cursor-pointer flex-shrink-0 ${
+                                        className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
                                             activeImageIndex === index
-                                                ? 'border-white opacity-100'
-                                                : 'border-white/10 opacity-45 hover:opacity-85'
+                                                ? 'border-white opacity-100 scale-105'
+                                                : 'border-white/10 opacity-50 hover:opacity-90'
                                         }`}
                                     >
-                                        <img
+                                        <SmartImage
                                             src={imageApi.getUrl(id)}
                                             alt=""
                                             className="w-full h-full object-cover"
@@ -251,7 +265,6 @@ export default function ProductDetailModal({
                         )}
                     </div>
 
-                    {/* Details Column */}
                     <div className="md:w-1/2 p-6 flex flex-col justify-between overflow-y-auto">
                         <div>
                             <div className="flex items-center justify-between pb-3 border-b border-white/[0.07] gap-3">
@@ -357,7 +370,7 @@ export default function ProductDetailModal({
                                     <div className="mt-4 p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center gap-2.5 text-xs text-zinc-300">
                                         <ShieldCheck size={16} className="text-emerald-400 flex-shrink-0" />
                                         <span>
-                                            После нажатия «Купить сразу» лот мгновенно резервируется за вами.
+                                            После нажатия «Купить сразу» товар мгновенно резервируется за вами.
                                         </span>
                                     </div>
                                 )}
@@ -378,14 +391,10 @@ export default function ProductDetailModal({
                                                         onClick={() => onSelectProduct && onSelectProduct(sim)}
                                                         className="group rounded-xl border border-white/[0.07] bg-[#16161b] hover:border-zinc-500 p-1.5 transition cursor-pointer"
                                                     >
-                                                        <div className="aspect-square rounded-lg overflow-hidden bg-black mb-1.5">
-                                                            <img
+                                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1.5">
+                                                            <SmartImage
                                                                 src={simPhoto}
                                                                 alt={sim.title}
-                                                                onError={(e) => {
-                                                                    e.currentTarget.onerror = null;
-                                                                    e.currentTarget.src = NO_PHOTO;
-                                                                }}
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition"
                                                             />
                                                         </div>
@@ -422,7 +431,7 @@ export default function ProductDetailModal({
                                         disabled={alreadyInCart}
                                         className={`btn-graphite w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm ${
                                             alreadyInCart
-                                                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 cursor-default'
+                                                ? 'bg-zinc-950/90 border border-emerald-400/70 text-emerald-300 cursor-default'
                                                 : 'border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500 cursor-pointer'
                                         }`}
                                     >
@@ -453,7 +462,6 @@ export default function ProductDetailModal({
                 </div>
             </div>
 
-            {/* Fullscreen Lightbox */}
             {lightboxOpen && activeImageId && (
                 <div
                     onClick={() => setLightboxOpen(false)}
@@ -472,9 +480,10 @@ export default function ProductDetailModal({
                         className="relative max-w-5xl w-full flex items-center justify-center"
                     >
                         <img
+                            key={mainImageUrl}
                             src={mainImageUrl}
                             alt={product.title}
-                            className="max-h-[82vh] max-w-full object-contain rounded-xl select-none"
+                            className="animate-photo-in max-h-[82vh] max-w-full object-contain rounded-xl select-none"
                         />
 
                         {images.length > 1 && (
@@ -482,16 +491,22 @@ export default function ProductDetailModal({
                                 <button
                                     type="button"
                                     onClick={handlePrevImage}
-                                    className="btn-graphite absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/20 text-white hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                                    className="group/arrow absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
                                 >
-                                    <ChevronLeft size={22} />
+                                    <ChevronLeft
+                                        size={22}
+                                        className="transition-transform duration-200 group-hover/arrow:-translate-x-0.5"
+                                    />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleNextImage}
-                                    className="btn-graphite absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/20 text-white hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                                    className="group/arrow absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 border border-white/25 text-white hover:bg-zinc-800 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer"
                                 >
-                                    <ChevronRight size={22} />
+                                    <ChevronRight
+                                        size={22}
+                                        className="transition-transform duration-200 group-hover/arrow:translate-x-0.5"
+                                    />
                                 </button>
                             </>
                         )}
@@ -507,13 +522,13 @@ export default function ProductDetailModal({
                                     key={id}
                                     type="button"
                                     onClick={() => setActiveImageIndex(idx)}
-                                    className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition cursor-pointer flex-shrink-0 ${
+                                    className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer flex-shrink-0 ${
                                         activeImageIndex === idx
-                                            ? 'border-white opacity-100'
+                                            ? 'border-white opacity-100 scale-105'
                                             : 'border-white/15 opacity-50 hover:opacity-90'
                                     }`}
                                 >
-                                    <img
+                                    <SmartImage
                                         src={imageApi.getUrl(id)}
                                         alt=""
                                         className="w-full h-full object-cover"

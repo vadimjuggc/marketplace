@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useFavorites } from '../hooks/useFavorites';
 import { useToast } from '../hooks/useToast';
+import SmartImage from './SmartImage';
 import {
     NO_PHOTO,
     formatPrice,
@@ -79,25 +80,24 @@ export default function ProductCard({
                 onClick={onClick}
                 className="group relative flex items-center gap-4 border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0f0f12]/95 hover:from-[#1d1d23] hover:to-[#131317] hover:border-zinc-600/70 rounded-2xl p-3.5 transition duration-200 cursor-pointer"
             >
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-black flex-shrink-0">
-                    <img
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-[#121216] flex-shrink-0">
+                    <SmartImage
+                        key={photo}
                         src={photo}
                         alt={product.title}
-                        onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = NO_PHOTO;
-                        }}
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition duration-300"
+                        className={`w-full h-full object-cover transition duration-300 ${
+                            isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.04]'
+                        }`}
                     />
-                    {photoCount > 1 && (
-                        <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-xs font-medium text-zinc-200 tabular-nums">
+                    {photoCount > 1 && !isSold && (
+                        <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 text-xs font-medium text-zinc-200 tabular-nums">
                             <Camera size={11} />
                             <span>{photoCount}</span>
                         </div>
                     )}
                     {isSold && (
-                        <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px] flex items-center justify-center">
-                            <span className="text-xs font-medium text-zinc-200 bg-zinc-900/90 border border-white/15 px-2.5 py-0.5 rounded-md">
+                        <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
+                            <span className="text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-2.5 py-1 rounded-lg">
                                 Продано
                             </span>
                         </div>
@@ -185,7 +185,7 @@ export default function ProductCard({
                                 title={inCart ? 'Уже в корзине' : 'В корзину'}
                                 className={`btn-graphite p-2 rounded-xl border cursor-pointer ${
                                     inCart
-                                        ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                                        ? 'border-emerald-400/70 bg-zinc-950/90 text-emerald-300 shadow-md'
                                         : 'border-white/80 bg-gradient-to-b from-white to-zinc-200 text-zinc-950 hover:brightness-105'
                                 }`}
                             >
@@ -203,15 +203,14 @@ export default function ProductCard({
             onClick={onClick}
             className="group relative flex flex-col justify-between border border-white/[0.07] bg-gradient-to-b from-[#17171c]/85 to-[#0e0e11]/95 hover:from-[#1d1d23] hover:to-[#131317] hover:border-zinc-600/75 rounded-2xl overflow-hidden p-3 transition duration-200 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/40"
         >
-            <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#08080a] mb-3 relative">
-                <img
+            <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-3 relative">
+                <SmartImage
+                    key={photo}
                     src={photo}
                     alt={product.title}
-                    onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = NO_PHOTO;
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-[1.04] transition duration-300 ease-out"
+                    className={`w-full h-full object-cover transition duration-300 ease-out ${
+                        isSold ? 'blur-[2px] scale-[1.04]' : 'group-hover:scale-[1.04]'
+                    }`}
                 />
 
                 {isNew && (
@@ -231,7 +230,7 @@ export default function ProductCard({
                             className={`btn-graphite w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
                                 isCompared
                                     ? 'bg-zinc-200 border-white text-zinc-950 opacity-100'
-                                    : 'bg-black/65 border-white/15 text-zinc-300 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+                                    : 'bg-black/70 border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                             }`}
                         >
                             <Scale size={14} className="transition-transform duration-200 hover:rotate-12" />
@@ -245,8 +244,8 @@ export default function ProductCard({
                             title={favorited ? 'Убрать из избранного' : 'В избранное'}
                             className={`btn-graphite w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-md border cursor-pointer ${
                                 favorited
-                                    ? 'bg-rose-500/25 border-rose-500/45 text-rose-400 opacity-100'
-                                    : 'bg-black/65 border-white/15 text-zinc-300 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+                                    ? 'bg-zinc-950/85 border-rose-500/60 text-rose-400 opacity-100 shadow'
+                                    : 'bg-black/70 border-white/15 text-zinc-200 hover:text-white hover:bg-black/85 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                             }`}
                         >
                             <Heart size={15} className={favorited ? 'fill-rose-400 animate-heart-pop' : ''} />
@@ -255,7 +254,7 @@ export default function ProductCard({
                 </div>
 
                 {photoCount > 1 && !isSold && (
-                    <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/75 border border-white/10 backdrop-blur-sm text-xs font-medium text-zinc-200 tabular-nums">
+                    <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/80 border border-white/15 text-xs font-medium text-zinc-100 tabular-nums shadow">
                         <Camera size={11} />
                         <span>{photoCount}</span>
                     </div>
@@ -266,10 +265,10 @@ export default function ProductCard({
                         type="button"
                         onClick={handleQuickCart}
                         title={inCart ? 'В корзине' : 'Добавить в корзину'}
-                        className={`btn-graphite absolute bottom-2 right-2 h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold backdrop-blur-md border cursor-pointer ${
+                        className={`btn-graphite absolute bottom-2 right-2 h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border cursor-pointer shadow-lg ${
                             inCart
-                                ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200 opacity-100'
-                                : 'bg-gradient-to-b from-white to-zinc-200 border-white text-zinc-950 hover:brightness-105 opacity-100 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 shadow-lg'
+                                ? 'bg-zinc-950/90 border-emerald-400/75 text-emerald-300 opacity-100'
+                                : 'bg-gradient-to-b from-white to-zinc-200 border-white text-zinc-950 hover:brightness-105 opacity-100 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0'
                         }`}
                     >
                         {inCart ? <Check size={13} /> : <ShoppingBag size={13} />}
@@ -278,8 +277,8 @@ export default function ProductCard({
                 )}
 
                 {isSold && (
-                    <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px] flex items-center justify-center">
-                        <span className="text-xs font-semibold text-zinc-200 bg-zinc-900/95 border border-white/15 px-3 py-1 rounded-lg">
+                    <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
+                        <span className="text-xs font-semibold text-zinc-100 bg-zinc-950/90 border border-white/15 px-3 py-1 rounded-lg shadow">
                             Продано
                         </span>
                     </div>

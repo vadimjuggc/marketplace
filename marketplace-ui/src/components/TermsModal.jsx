@@ -39,7 +39,7 @@ export default function TermsModal({ isOpen, onClose }) {
                     <section>
                         <h3 className="text-white font-semibold mb-1">2. Требования к объявлениям</h3>
                         <ul className="text-zinc-400 text-xs space-y-1.5 list-disc list-inside">
-                            <li>Публикуйте реальные фотографии товара (до 5 снимков в одном лоте).</li>
+                            <li>Публикуйте реальные фотографии товара (до 5 снимков в одном объявлении).</li>
                             <li>Указывайте честное состояние, город и актуальную цену в BYN.</li>
                             <li>Запрещено размещение нелегальных, опасных или запрещённых предметов.</li>
                         </ul>

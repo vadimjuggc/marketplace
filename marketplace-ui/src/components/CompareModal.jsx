@@ -53,7 +53,7 @@ export default function CompareModal({
                         <div>
                             <h2 className="text-lg font-bold text-white">Сравнение товаров</h2>
                             <p className="text-xs text-zinc-400">
-                                Выбрано {items.length} из 4 лотов
+                                Выбрано {items.length} из 4 товаров
                             </p>
                         </div>
                     </div>
