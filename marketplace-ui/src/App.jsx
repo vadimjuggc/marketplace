@@ -127,17 +127,42 @@ export default function App() {
     const [searchFocused, setSearchFocused] = useState(false);
     const searchWrapperRef = useRef(null);
 
-    // Modals & views
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedSellerNick, setSelectedSellerNick] = useState(() => readInitialParam('seller') || null);
-    const [returnToSellerNick, setReturnToSellerNick] = useState(null);
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isCatalogClosing, setIsCatalogClosing] = useState(false);
     const [profileTab, setProfileTab] = useState('products');
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
     const [isTermsOpen, setIsTermsOpen] = useState(false);
+    const profileTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (profileTimerRef.current) {
+                clearTimeout(profileTimerRef.current);
+            }
+        };
+    }, []);
+
+    const openProfile = useCallback(
+        (tab = 'products') => {
+            if (isProfileOpen || isCatalogClosing) {
+                setProfileTab(tab);
+                return;
+            }
+            setProfileTab(tab);
+            setIsCatalogClosing(true);
+            profileTimerRef.current = setTimeout(() => {
+                setIsCatalogClosing(false);
+                setIsProfileOpen(true);
+                window.scrollTo({ top: 0 });
+            }, 180);
+        },
+        [isProfileOpen, isCatalogClosing],
+    );
 
     useEffect(() => {
         let cancelled = false;
@@ -375,17 +400,11 @@ export default function App() {
     };
 
     const handleSelectProductFromSeller = (product) => {
-        setReturnToSellerNick(selectedSellerNick);
-        setSelectedSellerNick(null);
         handleOpenProduct(product);
     };
 
     const handleCloseProductDetail = () => {
         setSelectedProduct(null);
-        if (returnToSellerNick) {
-            setSelectedSellerNick(returnToSellerNick);
-            setReturnToSellerNick(null);
-        }
     };
 
     const availableCities = useMemo(() => ['', ...BASE_CITIES], []);
@@ -454,6 +473,7 @@ export default function App() {
                     initialTab={profileTab}
                     onBack={() => {
                         setIsProfileOpen(false);
+                        window.scrollTo({ top: 0 });
                         refreshCatalog();
                     }}
                     onSelectProduct={handleOpenProduct}
@@ -461,8 +481,7 @@ export default function App() {
                     onOpenCreate={() => setIsCreateOpen(true)}
                 />
             ) : (
-                <>
-                    {/* Sticky Header */}
+                <div className={`${isCatalogClosing ? 'animate-view-out' : 'animate-view-in'} flex flex-col flex-1`}>
                     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0a0d]/85 backdrop-blur-md">
                         <div className="max-w-7xl mx-auto px-4 py-3 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
                             <div className="flex items-center gap-5 md:flex-1 min-w-0">
@@ -596,10 +615,7 @@ export default function App() {
                                     <div className="flex items-center gap-1.5 border-l border-white/[0.08] pl-2 sm:pl-3">
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                setProfileTab('products');
-                                                setIsProfileOpen(true);
-                                            }}
+                                            onClick={() => openProfile('products')}
                                             className="btn-graphite flex items-center gap-1.5 border border-white/[0.08] bg-gradient-to-b from-[#1a1a1f] to-[#111114] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white hover:border-zinc-600 cursor-pointer"
                                         >
                                             <User size={15} className="text-zinc-300" />
@@ -1193,7 +1209,7 @@ export default function App() {
                         onOpenTerms={() => setIsTermsOpen(true)}
                         onOpenCreate={() => (isAuthenticated ? setIsCreateOpen(true) : setIsAuthOpen(true))}
                     />
-                </>
+                </div>
             )}
 
             <AuthModal
@@ -1214,10 +1230,7 @@ export default function App() {
                 onPurchased={handlePurchased}
                 onOpenAuth={() => setIsAuthOpen(true)}
                 onSelectProduct={handleOpenProduct}
-                onOpenOrders={() => {
-                    setProfileTab('orders');
-                    setIsProfileOpen(true);
-                }}
+                onOpenOrders={() => openProfile('orders')}
             />
 
             <FavoritesDrawer
@@ -1252,7 +1265,12 @@ export default function App() {
                 onPurchased={handlePurchased}
                 onOpenAuth={() => setIsAuthOpen(true)}
                 onOpenCart={() => setIsCartOpen(true)}
-                onSellerClick={(nick) => setSelectedSellerNick(nick)}
+                onSellerClick={(nick) => {
+                    if (selectedSellerNick && selectedSellerNick.toLowerCase() === nick.toLowerCase()) {
+                        return;
+                    }
+                    setSelectedSellerNick(nick);
+                }}
                 onSelectProduct={handleOpenProduct}
             />
 
@@ -1264,6 +1282,14 @@ export default function App() {
                 onSelectProduct={handleSelectProductFromSeller}
                 catalogProducts={products}
                 onOpenAuth={() => setIsAuthOpen(true)}
+                hasOverlayAbove={
+                    Boolean(selectedProduct) ||
+                    isAuthOpen ||
+                    isCartOpen ||
+                    isFavoritesOpen ||
+                    isTermsOpen
+                }
+                refreshTrigger={catalogSyncKey}
             />
 
             <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />

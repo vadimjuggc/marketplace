@@ -42,7 +42,7 @@ export default function CompareModal({
                 setIsClosing(false);
                 onClose();
                 if (afterClose) afterClose();
-            }, 180);
+            }, 260);
         },
         [isClosing, onClose],
     );

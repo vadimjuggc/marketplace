@@ -85,7 +85,7 @@ export default function ProductDetailModal({
                 setIsClosing(false);
                 onClose();
                 if (afterClose) afterClose();
-            }, 180);
+            }, 260);
         },
         [isClosing, onClose],
     );
@@ -127,7 +127,7 @@ export default function ProductDetailModal({
             setIsLightboxClosing(false);
             resetZoom();
             setLightboxOpen(false);
-        }, 180);
+        }, 260);
     }, [isLightboxClosing, resetZoom]);
 
     const selectImageIndex = useCallback(
@@ -308,7 +308,7 @@ export default function ProductDetailModal({
         <>
             <div
                 onClick={() => handleClose()}
-                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+                className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
@@ -603,7 +603,7 @@ export default function ProductDetailModal({
             {(lightboxOpen || isLightboxClosing) && activeImageId && (
                 <div
                     onClick={closeLightbox}
-                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none`}
+                    className={`${isLightboxClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[75] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 select-none`}
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}

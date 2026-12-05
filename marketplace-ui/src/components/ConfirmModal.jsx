@@ -29,7 +29,7 @@ export default function ConfirmModal({
         closeTimerRef.current = setTimeout(() => {
             setIsClosing(false);
             onCancel();
-        }, 180);
+        }, 260);
     }, [isClosing, loading, onCancel]);
 
     useEffect(() => {

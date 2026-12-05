@@ -66,7 +66,7 @@ export default function CreateProductModal({ isOpen, onClose, onCreated }) {
                 resetForm();
                 onClose();
                 if (afterClose) afterClose();
-            }, 180);
+            }, 260);
         },
         [isClosing, resetForm, onClose],
     );

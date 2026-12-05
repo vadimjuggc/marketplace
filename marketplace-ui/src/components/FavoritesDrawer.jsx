@@ -30,7 +30,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
                 setIsClosing(false);
                 onClose();
                 if (typeof afterClose === 'function') afterClose();
-            }, 250);
+            }, 260);
         },
         [isClosing, onClose]
     );
@@ -67,7 +67,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
             onClick={() => handleClose()}
             className={`${
                 isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
-            } fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm`}
+            } fixed inset-0 z-[65] flex justify-end bg-black/75 backdrop-blur-sm`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}

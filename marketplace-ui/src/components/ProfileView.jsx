@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
     ArrowLeft,
     Package,
@@ -48,6 +48,25 @@ export default function ProfileView({
 
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
+    const closeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleBack = () => {
+        if (isClosing) return;
+        setIsClosing(true);
+        closeTimerRef.current = setTimeout(() => {
+            setIsClosing(false);
+            onBack();
+        }, 200);
+    };
 
     const hydrateOrderProducts = async (ordersList, isCancelled) => {
         const ids = [...new Set(ordersList.map((o) => o.productId).filter(Boolean))];
@@ -174,12 +193,15 @@ export default function ProfileView({
     }, [myProducts, productFilter]);
 
     return (
-        <div className="min-h-screen text-zinc-100 p-4 md:p-8 max-w-6xl mx-auto w-full">
-            {/* Top Bar */}
+        <div
+            className={`${
+                isClosing ? 'animate-view-out' : 'animate-view-in'
+            } min-h-screen text-zinc-100 p-4 md:p-8 max-w-6xl mx-auto w-full`}
+        >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-white/[0.08]">
                 <button
                     type="button"
-                    onClick={onBack}
+                    onClick={handleBack}
                     className="group flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer"
                 >
                     <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-1" />

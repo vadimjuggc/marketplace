@@ -59,7 +59,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
             setIsClosing(false);
             resetForm();
             onClose();
-        }, 180);
+        }, 260);
     }, [isClosing, resetForm, onClose]);
 
     useEffect(() => {
@@ -178,7 +178,7 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     return (
         <div
             onClick={handleClose}
-            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
+            className={`${isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'} fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4`}
         >
             <div
                 onClick={(e) => e.stopPropagation()}

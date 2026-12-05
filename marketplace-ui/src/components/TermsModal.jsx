@@ -19,7 +19,7 @@ export default function TermsModal({ isOpen, onClose }) {
         closeTimerRef.current = setTimeout(() => {
             setIsClosing(false);
             onClose();
-        }, 180);
+        }, 260);
     }, [isClosing, onClose]);
 
     useEffect(() => {

@@ -21,12 +21,26 @@ export default function SellerModal({
     onSelectProduct,
     catalogProducts = [],
     onOpenAuth,
+    hasOverlayAbove = false,
+    refreshTrigger = 0,
 }) {
     const { isAuthenticated } = useAuth();
     const { toast } = useToast();
 
+    const fallbackProducts = useMemo(() => {
+        if (!nickName) return [];
+        return catalogProducts.filter(
+            (p) =>
+                !isProductSold(p) &&
+                p.sellerNickName &&
+                p.sellerNickName.toLowerCase() === nickName.toLowerCase()
+        );
+    }, [catalogProducts, nickName]);
+
     const [seller, setSeller] = useState(null);
-    const [loading, setLoading] = useState(Boolean(isOpen && nickName && isAuthenticated));
+    const [loading, setLoading] = useState(
+        Boolean(isOpen && nickName && isAuthenticated && fallbackProducts.length === 0)
+    );
     const [authRequired, setAuthRequired] = useState(false);
     const [error, setError] = useState('');
     const [localSearch, setLocalSearch] = useState('');
@@ -50,13 +64,13 @@ export default function SellerModal({
                 setIsClosing(false);
                 onClose();
                 if (afterClose) afterClose();
-            }, 180);
+            }, 260);
         },
         [isClosing, onClose],
     );
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen || hasOverlayAbove) return;
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
                 handleClose();
@@ -64,7 +78,7 @@ export default function SellerModal({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, handleClose]);
+    }, [isOpen, hasOverlayAbove, handleClose]);
 
     useEffect(() => {
         if (!isOpen || !nickName || !isAuthenticated) return;
@@ -94,17 +108,7 @@ export default function SellerModal({
         return () => {
             cancelled = true;
         };
-    }, [isOpen, nickName, isAuthenticated]);
-
-    const fallbackProducts = useMemo(() => {
-        if (!nickName) return [];
-        return catalogProducts.filter(
-            (p) =>
-                !isProductSold(p) &&
-                p.sellerNickName &&
-                p.sellerNickName.toLowerCase() === nickName.toLowerCase()
-        );
-    }, [catalogProducts, nickName]);
+    }, [isOpen, nickName, isAuthenticated, refreshTrigger]);
 
     const allProducts = useMemo(() => {
         return seller?.products ?? fallbackProducts;
@@ -185,9 +189,9 @@ export default function SellerModal({
                     </div>
                 </div>
 
-                {loading ? (
+                {loading && allProducts.length === 0 ? (
                     <div className="py-20 text-center text-sm text-zinc-400">Загрузка витрины...</div>
-                ) : error ? (
+                ) : error && allProducts.length === 0 ? (
                     <div className="py-20 text-center text-sm text-red-400">{error}</div>
                 ) : (
                     <div className="flex-1 overflow-y-auto py-4 space-y-5">
