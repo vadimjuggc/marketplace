@@ -82,6 +82,8 @@ export default function App() {
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [catalogError, setCatalogError] = useState(false);
+    const [catalogSyncKey, setCatalogSyncKey] = useState(0);
 
     // Search & server-side filters
     const [keyword, setKeyword] = useState(() => readInitialParam('q'));
@@ -136,28 +138,42 @@ export default function App() {
     const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
     const [isTermsOpen, setIsTermsOpen] = useState(false);
 
-    // Fetch catalog on mount & whenever server filters change
     useEffect(() => {
         let cancelled = false;
+        let retryTimer = null;
 
-        productApi
-            .getAll(appliedKeyword, city)
-            .then((res) => {
-                if (cancelled) return;
-                const list = Array.isArray(res.data) ? res.data : [];
-                setProducts(list);
-                syncCartWithCatalog(list);
-                syncFavoritesWithCatalog(list);
-            })
-            .catch(() => {
-                if (!cancelled) setProducts([]);
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
+        const fetchCatalog = (attempt = 0) => {
+            productApi
+                .getAll(appliedKeyword, city)
+                .then((res) => {
+                    if (cancelled) return;
+                    const list = Array.isArray(res.data) ? res.data : [];
+                    setProducts(list);
+                    setCatalogError(false);
+                    setCatalogSyncKey((k) => k + 1);
+                    setLoading(false);
+                    syncCartWithCatalog(list);
+                    syncFavoritesWithCatalog(list);
+                })
+                .catch((err) => {
+                    if (cancelled) return;
+                    const status = err?.response?.status;
+                    const isTransient = !err?.response || status === 502 || status === 503 || status === 504;
+                    if (isTransient && attempt < 4) {
+                        retryTimer = setTimeout(() => fetchCatalog(attempt + 1), 2500);
+                        return;
+                    }
+                    setProducts([]);
+                    setCatalogError(true);
+                    setLoading(false);
+                });
+        };
+
+        fetchCatalog(0);
 
         return () => {
             cancelled = true;
+            if (retryTimer) clearTimeout(retryTimer);
         };
     }, [appliedKeyword, city, syncCartWithCatalog, syncFavoritesWithCatalog]);
 
@@ -199,14 +215,17 @@ export default function App() {
 
     const refreshCatalog = useCallback(async () => {
         setLoading(true);
+        setCatalogError(false);
         try {
             const res = await productApi.getAll(appliedKeyword, city);
             const list = Array.isArray(res.data) ? res.data : [];
             setProducts(list);
+            setCatalogSyncKey((k) => k + 1);
             syncCartWithCatalog(list);
             syncFavoritesWithCatalog(list);
         } catch {
             setProducts([]);
+            setCatalogError(true);
         } finally {
             setLoading(false);
         }
@@ -1025,9 +1044,33 @@ export default function App() {
                             </div>
                         )}
 
-                        {/* Catalog Grid / List */}
                         {loading ? (
                             <CatalogSkeleton viewMode={viewMode} />
+                        ) : catalogError ? (
+                            <div className="mt-8 py-20 px-4 text-center rounded-3xl border border-dashed border-white/[0.1] bg-gradient-to-b from-[#141418]/60 to-[#0c0c0f]/60">
+                                <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-zinc-800 to-zinc-900 border border-white/[0.1] flex items-center justify-center text-zinc-300 mb-3">
+                                    <PackageOpen size={26} />
+                                </div>
+                                <h3 className="text-base font-semibold text-white">
+                                    Не удалось загрузить каталог
+                                </h3>
+                                <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                                    Сервер ещё запускается после обновления или временно недоступен.
+                                </p>
+                                <div className="mt-5">
+                                    <button
+                                        type="button"
+                                        onClick={refreshCatalog}
+                                        className="group btn-sheen inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 text-zinc-950 text-xs font-semibold shadow-[0_2px_16px_rgba(255,255,255,0.12)] cursor-pointer"
+                                    >
+                                        <RotateCcw
+                                            size={14}
+                                            className="transition-transform duration-300 group-hover:-rotate-90"
+                                        />
+                                        <span>Повторить</span>
+                                    </button>
+                                </div>
+                            </div>
                         ) : filteredProducts.length === 0 ? (
                             <div className="mt-8 py-20 px-4 text-center rounded-3xl border border-dashed border-white/[0.1] bg-gradient-to-b from-[#141418]/60 to-[#0c0c0f]/60">
                                 <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-zinc-800 to-zinc-900 border border-white/[0.1] flex items-center justify-center text-zinc-300 mb-3">
@@ -1122,6 +1165,7 @@ export default function App() {
                                             >
                                                 <div className="relative aspect-square rounded-lg overflow-hidden bg-[#121216] mb-2">
                                                     <SmartImage
+                                                        key={`${photo}-${catalogSyncKey}`}
                                                         src={photo}
                                                         alt={item.title}
                                                         className={`w-full h-full object-cover ${
