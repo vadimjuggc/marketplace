@@ -1,90 +1,15 @@
-<svg width="1200" height="340" viewBox="0 0 1200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="1200" height="240" viewBox="0 0 1200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111116" />
-      <stop offset="55%" stop-color="#09090c" />
-      <stop offset="100%" stop-color="#070709" />
-    </linearGradient>
-    <radialGradient id="topGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(280 40) rotate(22) scale(520 260)">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09" />
+    <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07" />
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="rightGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(940 190) rotate(-15) scale(300 220)">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.11" />
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="cardGrad" x1="740" y1="48" x2="1120" y2="296" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#18181e" />
-      <stop offset="100%" stop-color="#101014" />
-    </linearGradient>
-    <linearGradient id="btnGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#d4d4d8" />
-    </linearGradient>
-    <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1" />
-    </pattern>
   </defs>
 
-  <rect width="1200" height="340" rx="20" fill="url(#bgGrad)" />
-  <rect width="1200" height="340" rx="20" fill="url(#gridPattern)" />
-  <rect width="1200" height="340" rx="20" fill="url(#topGlow)" />
-  <rect width="1200" height="340" rx="20" fill="url(#rightGlow)" />
-  <rect x="0.75" y="0.75" width="1198.5" height="338.5" rx="19.25" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5" />
+  <rect width="1200" height="240" rx="16" fill="#09090b" />
+  <rect width="1200" height="240" rx="16" fill="url(#glow)" />
+  <rect x="0.5" y="0.5" width="1199" height="239" rx="15.5" stroke="#ffffff" stroke-opacity="0.1" />
 
-  <rect x="68" y="62" width="194" height="28" rx="14" fill="#18181d" stroke="#ffffff" stroke-opacity="0.12" />
-  <circle cx="86" cy="76" r="4" fill="#10b981" />
-  <text x="98" y="80" fill="#d4d4d8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.1">LOCAL MARKETPLACE</text>
-
-  <text x="66" y="168" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="74" font-weight="900" letter-spacing="-3">STASH<tspan fill="#71717a">.</tspan></text>
-
-  <text x="68" y="212" fill="#e4e4e7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600">Локальный маркетплейс объявлений и прямых сделок</text>
-  <text x="68" y="242" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400">Spring Boot · PostgreSQL · React · Tailwind · Docker</text>
-
-  <rect x="68" y="268" width="112" height="26" rx="8" fill="#18181d" stroke="#ffffff" stroke-opacity="0.1" />
-  <text x="84" y="285" fill="#d4d4d8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">JWT + OTP</text>
-
-  <rect x="190" y="268" width="134" height="26" rx="8" fill="#18181d" stroke="#ffffff" stroke-opacity="0.1" />
-  <text x="206" y="285" fill="#d4d4d8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Atomic Orders</text>
-
-  <rect x="334" y="268" width="128" height="26" rx="8" fill="#18181d" stroke="#ffffff" stroke-opacity="0.1" />
-  <text x="350" y="285" fill="#d4d4d8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Mobile Ready</text>
-
-  <g>
-    <rect x="735" y="46" width="210" height="248" rx="16" fill="url(#cardGrad)" stroke="#ffffff" stroke-opacity="0.12" />
-    <rect x="747" y="58" width="186" height="128" rx="11" fill="#0d0d11" stroke="#ffffff" stroke-opacity="0.06" />
-    <rect x="757" y="68" width="52" height="20" rx="6" fill="#10b981" />
-    <text x="767" y="82" fill="#09090b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700">Новое</text>
-    <circle cx="912" cy="78" r="12" fill="#141418" stroke="#ffffff" stroke-opacity="0.14" />
-    <path d="M912 83.2L907.4 78.9C906.1 77.7 906.1 75.7 907.4 74.5C908.6 73.4 910.5 73.5 911.6 74.7L912 75.1L912.4 74.7C913.5 73.5 915.4 73.4 916.6 74.5C917.9 75.7 917.9 77.7 916.6 78.9L912 83.2Z" fill="#fb7185" />
-    <rect x="795" y="96" width="90" height="58" rx="10" fill="#1b1b22" stroke="#ffffff" stroke-opacity="0.08" />
-    <path d="M816 138L834 118L846 131L855 122L865 138H816Z" fill="#3f3f46" />
-    <circle cx="854" cy="111" r="5" fill="#52525b" />
-    <rect x="868" y="156" width="55" height="22" rx="7" fill="url(#btnGrad)" />
-    <text x="878" y="171" fill="#09090b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700">Купить</text>
-
-    <text x="747" y="210" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="800">240 BYN</text>
-    <text x="747" y="231" fill="#e4e4e7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Sony WH-1000XM4</text>
-    <text x="747" y="251" fill="#71717a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Минск · 2 ч назад</text>
-    <line x1="747" y1="264" x2="933" y2="264" stroke="#ffffff" stroke-opacity="0.06" />
-    <text x="747" y="281" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">@vadim · витрина</text>
-  </g>
-
-  <g>
-    <rect x="963" y="72" width="169" height="104" rx="14" fill="#141418" stroke="#ffffff" stroke-opacity="0.12" />
-    <text x="979" y="96" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600">ЗАКАЗ ОФОРМЛЕН</text>
-    <rect x="979" y="110" width="24" height="24" rx="7" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-opacity="0.4" />
-    <path d="M986.5 122L989.5 125L995.5 119" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-    <text x="1012" y="121" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Товар зарезервирован</text>
-    <text x="1012" y="137" fill="#71717a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">SELECT ... FOR UPDATE</text>
-    <rect x="979" y="150" width="137" height="12" rx="6" fill="#1f1f27" />
-    <rect x="979" y="150" width="96" height="12" rx="6" fill="#10b981" fill-opacity="0.7" />
-  </g>
-
-  <g>
-    <rect x="963" y="192" width="169" height="88" rx="14" fill="#141418" stroke="#ffffff" stroke-opacity="0.12" />
-    <text x="979" y="216" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600">ИЗОБРАЖЕНИЯ</text>
-    <text x="979" y="240" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700">До 5 фото · 1600px</text>
-    <text x="979" y="260" fill="#71717a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">JPEG сжатие + Cache 30d</text>
-  </g>
+  <text x="600" y="122" text-anchor="middle" fill="#fafafa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-3">STASH<tspan fill="#71717a">.</tspan></text>
+  <text x="600" y="162" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" letter-spacing="0.3">Локальный маркетплейс объявлений и прямых сделок</text>
 </svg>
