@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://217-30-10-11.sslip.io">
-  <img src=".github/assets/banner.svg" alt="STASH." width="100%" />
+  <img src=".github/assets/hero.svg" alt="STASH." width="100%" />
 </a>
 
 <br />
@@ -34,7 +34,7 @@
 
 ## Архитектура
 
-<img src=".github/assets/architecture.svg" alt="Архитектура STASH." width="100%" />
+<img src=".github/assets/arch-flow.svg" alt="Архитектура STASH." width="100%" />
 
 Nginx принимает весь входящий трафик на `:80`, отдаёт собранную статику React с `gzip` и проксирует `/api/*` на Spring Boot (`:8080`). Изображения хранятся в PostgreSQL и отдаются через `/api/images/{id}` с заголовком `Cache-Control: public, max-age=2592000`.
 
