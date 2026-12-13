@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import {
     Search,
     Plus,
@@ -100,8 +100,6 @@ export default function App() {
     const [onlyNew, setOnlyNew] = useState(false);
     const [hideOwn, setHideOwn] = useState(false);
     const [showFiltersPanel, setShowFiltersPanel] = useState(false);
-    const [filtersEntered, setFiltersEntered] = useState(false);
-    const [isFiltersClosing, setIsFiltersClosing] = useState(false);
     const [viewMode, setViewMode] = useState('grid');
 
     const [compareItems, setCompareItems] = useState([]);
@@ -134,69 +132,30 @@ export default function App() {
     const [editingProduct, setEditingProduct] = useState(null);
     const [profileProductsRevision, setProfileProductsRevision] = useState(0);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
-    const [isCatalogClosing, setIsCatalogClosing] = useState(false);
     const [profileTab, setProfileTab] = useState('products');
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
     const [isTermsOpen, setIsTermsOpen] = useState(false);
-    const profileTimerRef = useRef(null);
-    const filtersTimerRef = useRef(null);
+    const catalogScrollRef = useRef(null);
 
-    useEffect(() => {
-        return () => {
-            if (profileTimerRef.current) {
-                clearTimeout(profileTimerRef.current);
-            }
-            if (filtersTimerRef.current) {
-                clearTimeout(filtersTimerRef.current);
-            }
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!showFiltersPanel) {
-            const id = requestAnimationFrame(() => setFiltersEntered(false));
-            return () => cancelAnimationFrame(id);
+    useLayoutEffect(() => {
+        if (isProfileOpen) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        } else if (catalogScrollRef.current !== null) {
+            window.scrollTo({ top: catalogScrollRef.current, behavior: 'instant' });
+            catalogScrollRef.current = null;
         }
-        let id2 = 0;
-        const id1 = requestAnimationFrame(() => {
-            id2 = requestAnimationFrame(() => setFiltersEntered(true));
-        });
-        return () => {
-            cancelAnimationFrame(id1);
-            cancelAnimationFrame(id2);
-        };
-    }, [showFiltersPanel]);
-
-    const toggleFiltersPanel = useCallback(() => {
-        if (showFiltersPanel) {
-            if (isFiltersClosing) return;
-            setIsFiltersClosing(true);
-            filtersTimerRef.current = setTimeout(() => {
-                setIsFiltersClosing(false);
-                setFiltersEntered(false);
-                setShowFiltersPanel(false);
-            }, 240);
-        } else {
-            setShowFiltersPanel(true);
-        }
-    }, [showFiltersPanel, isFiltersClosing]);
+    }, [isProfileOpen]);
 
     const openProfile = useCallback(
         (tab = 'products') => {
-            if (isProfileOpen || isCatalogClosing) {
-                setProfileTab(tab);
-                return;
+            if (!isProfileOpen) {
+                catalogScrollRef.current = window.scrollY;
+                setIsProfileOpen(true);
             }
             setProfileTab(tab);
-            setIsCatalogClosing(true);
-            profileTimerRef.current = setTimeout(() => {
-                setIsCatalogClosing(false);
-                setIsProfileOpen(true);
-                window.scrollTo({ top: 0 });
-            }, 180);
         },
-        [isProfileOpen, isCatalogClosing],
+        [isProfileOpen],
     );
 
     useEffect(() => {
@@ -517,11 +476,7 @@ export default function App() {
                 <ProfileView
                     key={profileTab}
                     initialTab={profileTab}
-                    onBack={() => {
-                        setIsProfileOpen(false);
-                        window.scrollTo({ top: 0 });
-                        refreshCatalog();
-                    }}
+                    onBack={() => setIsProfileOpen(false)}
                     onSelectProduct={handleOpenProduct}
                     onProductDeleted={handleProductDeleted}
                     onOpenCreate={() => setIsCreateOpen(true)}
@@ -529,7 +484,7 @@ export default function App() {
                     productsRevision={profileProductsRevision}
                 />
             ) : (
-                <div className={`${isCatalogClosing ? 'animate-view-out' : 'animate-view-in'} flex flex-col flex-1`}>
+                <div className="flex flex-col flex-1 [overflow-anchor:none]">
                     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0a0d]/85 backdrop-blur-md">
                         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
                             <div className="flex items-center gap-4 md:gap-5 md:flex-1 min-w-0">
@@ -773,7 +728,9 @@ export default function App() {
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 <button
                                     type="button"
-                                    onClick={toggleFiltersPanel}
+                                    onClick={() => setShowFiltersPanel((open) => !open)}
+                                    aria-expanded={showFiltersPanel}
+                                    aria-controls="catalog-filters"
                                     className={`group btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-[13px] sm:text-sm font-medium cursor-pointer ${
                                         showFiltersPanel || activeFilterCount > 0
                                             ? 'border-zinc-500/70 bg-gradient-to-b from-zinc-800 to-zinc-900 text-white shadow-sm'
@@ -913,189 +870,191 @@ export default function App() {
                             </div>
                         </div>
 
-                        {(showFiltersPanel || isFiltersClosing) && (
-                            <div
-                                className={`mt-3.5 sm:mt-4 p-4 sm:p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 shadow-2xl space-y-4 sm:space-y-5 transform-gpu transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                    showFiltersPanel && filtersEntered && !isFiltersClosing
-                                        ? 'opacity-100 scale-100 translate-y-0'
-                                        : 'opacity-0 scale-[0.98] -translate-y-1.5 pointer-events-none'
-                                }`}
-                            >
-                                <div>
-                                    <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Категория</div>
-                                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                        {CATEGORIES.map((cat) => {
-                                            const count = categoryCounts[cat.id] ?? 0;
-                                            const active = category === cat.id;
-                                            return (
-                                                <button
-                                                    key={cat.id}
-                                                    type="button"
-                                                    onClick={() => setCategory(cat.id)}
-                                                    className={`btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
-                                                        active
-                                                            ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
-                                                            : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
-                                                    }`}
-                                                >
-                                                    <span>{cat.label}</span>
-                                                    {count > 0 && (
-                                                        <span
-                                                            className={`px-1.5 py-0.5 rounded-md text-xs font-semibold tabular-nums ${
-                                                                active
-                                                                    ? 'bg-black/10 text-zinc-900'
-                                                                    : 'bg-white/[0.06] text-zinc-400'
-                                                            }`}
-                                                        >
-                                                            {count}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Город</div>
-                                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                        {availableCities.map((c) => {
-                                            const active = city === c;
-                                            return (
-                                                <button
-                                                    key={c || 'all'}
-                                                    type="button"
-                                                    onClick={() => handleSelectCity(c)}
-                                                    className={`btn-graphite px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
-                                                        active
-                                                            ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
-                                                            : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
-                                                    }`}
-                                                >
-                                                    {c === '' ? 'Все города' : c}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Price & Toggles */}
-                                <div className="pt-4 border-t border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <span className="text-xs font-semibold text-zinc-300">Цена, BYN:</span>
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                placeholder="От"
-                                                value={minPrice}
-                                                onChange={(e) => setMinPrice(e.target.value)}
-                                                className="w-24 bg-[#111114] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                            />
-                                            <span className="text-zinc-500">—</span>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                placeholder="До"
-                                                value={maxPrice}
-                                                onChange={(e) => setMaxPrice(e.target.value)}
-                                                className="w-24 bg-[#111114] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5">
-                                            {[
-                                                { label: 'До 50', min: '', max: '50' },
-                                                { label: '50–200', min: '50', max: '200' },
-                                                { label: '200+', min: '200', max: '' },
-                                            ].map((preset) => {
-                                                const active =
-                                                    minPrice === preset.min && maxPrice === preset.max;
+                        <div
+                            id="catalog-filters"
+                            className="catalog-filters"
+                            data-open={showFiltersPanel}
+                            aria-hidden={!showFiltersPanel}
+                            inert={showFiltersPanel ? undefined : ''}
+                        >
+                            <div className="min-h-0 overflow-hidden">
+                                <div className="mt-3.5 sm:mt-4 p-4 sm:p-5 rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#17171c]/95 to-[#0f0f13]/95 space-y-4 sm:space-y-5">
+                                    <div>
+                                        <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Категория</div>
+                                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                                            {CATEGORIES.map((cat) => {
+                                                const count = categoryCounts[cat.id] ?? 0;
+                                                const active = category === cat.id;
                                                 return (
                                                     <button
-                                                        key={preset.label}
+                                                        key={cat.id}
                                                         type="button"
-                                                        onClick={() => {
-                                                            if (active) {
-                                                                setMinPrice('');
-                                                                setMaxPrice('');
-                                                            } else {
-                                                                setMinPrice(preset.min);
-                                                                setMaxPrice(preset.max);
-                                                            }
-                                                        }}
-                                                        className={`btn-graphite px-3 py-1.5 rounded-xl border text-xs font-medium cursor-pointer tabular-nums ${
+                                                        onClick={() => setCategory(cat.id)}
+                                                        className={`btn-graphite inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
                                                             active
-                                                                ? 'border-white bg-gradient-to-b from-white to-zinc-200 text-zinc-950 font-semibold'
-                                                                : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
+                                                                ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
+                                                                : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
                                                         }`}
                                                     >
-                                                        {preset.label}
+                                                        <span>{cat.label}</span>
+                                                        {count > 0 && (
+                                                            <span
+                                                                className={`px-1.5 py-0.5 rounded-md text-xs font-semibold tabular-nums ${
+                                                                    active
+                                                                        ? 'bg-black/10 text-zinc-900'
+                                                                        : 'bg-white/[0.06] text-zinc-400'
+                                                                }`}
+                                                            >
+                                                                {count}
+                                                            </span>
+                                                        )}
                                                     </button>
                                                 );
                                             })}
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setOnlyWithPhoto((p) => !p)}
-                                            className={`btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
-                                                onlyWithPhoto
-                                                    ? 'border-white bg-gradient-to-b from-white to-zinc-200 text-zinc-950 font-semibold'
-                                                    : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
-                                            }`}
-                                        >
-                                            <Camera size={13} />
-                                            <span>Только с фото</span>
-                                        </button>
+                                    <div>
+                                        <div className="text-xs font-semibold text-zinc-300 mb-2 sm:mb-2.5">Город</div>
+                                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                                            {availableCities.map((c) => {
+                                                const active = city === c;
+                                                return (
+                                                    <button
+                                                        key={c || 'all'}
+                                                        type="button"
+                                                        onClick={() => handleSelectCity(c)}
+                                                        className={`btn-graphite px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border ${
+                                                            active
+                                                                ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 border-white shadow-sm'
+                                                                : 'bg-zinc-900/90 border-white/[0.07] text-zinc-300 hover:text-white hover:border-zinc-600'
+                                                        }`}
+                                                    >
+                                                        {c === '' ? 'Все города' : c}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => setOnlyNew((p) => !p)}
-                                            className={`btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
-                                                onlyNew
-                                                    ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
-                                                    : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
-                                            }`}
-                                        >
-                                            <Sparkles size={13} />
-                                            <span>За 24 часа</span>
-                                        </button>
+                                    {/* Price & Toggles */}
+                                    <div className="pt-4 border-t border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <span className="text-xs font-semibold text-zinc-300">Цена, BYN:</span>
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    placeholder="От"
+                                                    value={minPrice}
+                                                    onChange={(e) => setMinPrice(e.target.value)}
+                                                    className="w-24 bg-[#111114] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                                <span className="text-zinc-500">—</span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    placeholder="До"
+                                                    value={maxPrice}
+                                                    onChange={(e) => setMaxPrice(e.target.value)}
+                                                    className="w-24 bg-[#111114] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                            </div>
 
-                                        {isAuthenticated && (
+                                            <div className="flex items-center gap-1.5">
+                                                {[
+                                                    { label: 'До 50', min: '', max: '50' },
+                                                    { label: '50–200', min: '50', max: '200' },
+                                                    { label: '200+', min: '200', max: '' },
+                                                ].map((preset) => {
+                                                    const active =
+                                                        minPrice === preset.min && maxPrice === preset.max;
+                                                    return (
+                                                        <button
+                                                            key={preset.label}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (active) {
+                                                                    setMinPrice('');
+                                                                    setMaxPrice('');
+                                                                } else {
+                                                                    setMinPrice(preset.min);
+                                                                    setMaxPrice(preset.max);
+                                                                }
+                                                            }}
+                                                            className={`btn-graphite px-3 py-1.5 rounded-xl border text-xs font-medium cursor-pointer tabular-nums ${
+                                                                active
+                                                                    ? 'border-white bg-gradient-to-b from-white to-zinc-200 text-zinc-950 font-semibold'
+                                                                    : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
+                                                            }`}
+                                                        >
+                                                            {preset.label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <button
                                                 type="button"
-                                                onClick={() => setHideOwn((p) => !p)}
+                                                onClick={() => setOnlyWithPhoto((p) => !p)}
                                                 className={`btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
-                                                    hideOwn
+                                                    onlyWithPhoto
                                                         ? 'border-white bg-gradient-to-b from-white to-zinc-200 text-zinc-950 font-semibold'
                                                         : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
                                                 }`}
                                             >
-                                                <EyeOff size={13} />
-                                                <span>Скрыть мои</span>
+                                                <Camera size={13} />
+                                                <span>Только с фото</span>
                                             </button>
-                                        )}
 
-                                        {hasActiveFilters && (
                                             <button
                                                 type="button"
-                                                onClick={handleResetAllFilters}
-                                                className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+                                                onClick={() => setOnlyNew((p) => !p)}
+                                                className={`btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+                                                    onlyNew
+                                                        ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                                                        : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
+                                                }`}
                                             >
-                                                <RotateCcw
-                                                    size={13}
-                                                    className="transition-transform duration-300 group-hover:-rotate-90 group-active:-rotate-90"
-                                                />
-                                                <span>Сбросить</span>
+                                                <Sparkles size={13} />
+                                                <span>За 24 часа</span>
                                             </button>
-                                        )}
+
+                                            {isAuthenticated && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setHideOwn((p) => !p)}
+                                                    className={`btn-graphite inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+                                                        hideOwn
+                                                            ? 'border-white bg-gradient-to-b from-white to-zinc-200 text-zinc-950 font-semibold'
+                                                            : 'border-white/[0.07] bg-zinc-900/90 text-zinc-300 hover:text-white hover:border-zinc-600'
+                                                    }`}
+                                                >
+                                                    <EyeOff size={13} />
+                                                    <span>Скрыть мои</span>
+                                                </button>
+                                            )}
+
+                                            {hasActiveFilters && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleResetAllFilters}
+                                                    className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+                                                >
+                                                    <RotateCcw
+                                                        size={13}
+                                                        className="transition-transform duration-300 group-hover:-rotate-90 group-active:-rotate-90"
+                                                    />
+                                                    <span>Сбросить</span>
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        )}
+                        </div>
 
                         {!loading && (filteredProducts.length > 0 || hasActiveFilters) && (
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm sm:text-xs text-zinc-400">
@@ -1259,11 +1218,7 @@ export default function App() {
                                                         key={`${photo}-${catalogSyncKey}`}
                                                         src={photo}
                                                         alt={item.title}
-                                                        className={`w-full h-full object-cover ${
-                                                            sold
-                                                                ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
-                                                                : 'scale-100 group-hover:scale-[1.05] group-active:scale-[1.05]'
-                                                        }`}
+                                                        className={`w-full h-full object-contain ${sold ? 'blur-[2px]' : ''}`}
                                                     />
                                                     {sold && (
                                                         <div className="absolute inset-0 rounded-lg bg-black/55 flex items-center justify-center">

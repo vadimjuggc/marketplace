@@ -239,11 +239,10 @@ export default function CreateProductModal({ isOpen, onClose, onSaved, product }
     return (
         <div
             onClick={cancel}
-            className={`fixed inset-0 ${isEditing ? 'z-[70]' : 'z-50'} flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
+            data-visible={isVisible}
+            className={`modal-overlay fixed inset-0 ${isEditing ? 'z-[70]' : 'z-50'} flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain`}
         >
-            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
+            <div className="modal-backdrop" aria-hidden="true" />
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -324,7 +323,7 @@ export default function CreateProductModal({ isOpen, onClose, onSaved, product }
                                             <img
                                                 src={photo.url}
                                                 alt={`Фото ${idx + 1}`}
-                                                className="w-full h-full object-cover"
+                                                className="w-full h-full object-contain"
                                             />
 
                                             <button

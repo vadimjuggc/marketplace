@@ -5,6 +5,7 @@
 @layer base {
   :root {
     color-scheme: dark;
+    scrollbar-gutter: stable;
   }
 
   * {
@@ -63,43 +64,67 @@
   scrollbar-width: none;
 }
 
-@keyframes backdropFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.catalog-filters {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
 
-@keyframes backdropFadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.catalog-filters[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
-@keyframes drawerSlideIn {
-  from {
-    opacity: 0.4;
-    transform: translate3d(100%, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+.modal-overlay {
+  --modal-duration: 260ms;
+  --modal-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-dim: 0.8;
+  --modal-blur: 4px;
 }
 
-@keyframes drawerSlideOut {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(100%, 0, 0);
+.modal-overlay--drawer {
+  --modal-duration: 380ms;
+  --modal-dim: 0.75;
+}
+
+.modal-overlay--lightbox {
+  --modal-duration: 240ms;
+  --modal-dim: 0.95;
+  --modal-blur: 12px;
+}
+
+.modal-overlay[data-visible='false'] {
+  pointer-events: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0px);
+  transition: background-color var(--modal-duration) var(--modal-easing),
+    backdrop-filter var(--modal-duration) var(--modal-easing);
+}
+
+.modal-overlay[data-visible='true'] > .modal-backdrop {
+  background-color: rgb(0 0 0 / var(--modal-dim));
+  backdrop-filter: blur(var(--modal-blur));
+}
+
+.modal-overlay--lightbox > :not(.modal-backdrop) {
+  opacity: 0;
+  transition: opacity var(--modal-duration) var(--modal-easing);
+}
+
+.modal-overlay--lightbox[data-visible='true'] > :not(.modal-backdrop) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-filters,
+  .modal-overlay > * {
+    transition-duration: 0s !important;
   }
 }
 
@@ -122,28 +147,6 @@
   to {
     opacity: 0;
     transform: translate3d(0, 8px, 0) scale(0.97);
-  }
-}
-
-@keyframes viewEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes viewExit {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
   }
 }
 
@@ -173,31 +176,6 @@
   }
 }
 
-.animate-backdrop-in {
-  animation: backdropFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity;
-}
-
-.animate-backdrop-out {
-  animation: backdropFadeOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity;
-}
-
-.animate-drawer-backdrop-out {
-  animation: backdropFadeOut 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity;
-}
-
-.animate-drawer-in {
-  animation: drawerSlideIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.animate-drawer-out {
-  animation: drawerSlideOut 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
-}
-
 .animate-fade-scale-in {
   animation: fadeScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -206,14 +184,6 @@
 .animate-fade-scale-out {
   animation: fadeScaleOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
-}
-
-.animate-view-in {
-  animation: viewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-view-out {
-  animation: viewExit 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-photo-in {

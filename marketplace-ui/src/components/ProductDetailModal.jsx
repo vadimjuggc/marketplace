@@ -289,11 +289,10 @@ export default function ProductDetailModal({
             <div
                 inert={isEditing ? '' : undefined}
                 onClick={() => handleClose()}
-                className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                }`}
+                data-visible={isVisible}
+                className="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4"
             >
-                <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
+                <div className="modal-backdrop" aria-hidden="true" />
                 <div
                     onClick={(e) => e.stopPropagation()}
                     className={`relative z-10 w-full max-w-4xl border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0b0b0d] rounded-2xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -546,7 +545,7 @@ export default function ProductDetailModal({
                                                             <SmartImage
                                                                 src={simPhoto}
                                                                 alt={sim.title}
-                                                                className="w-full h-full object-cover scale-100 group-hover:scale-105 group-active:scale-105"
+                                                                className="w-full h-full object-contain"
                                                             />
                                                         </div>
                                                         <p className="text-[11px] sm:text-xs text-zinc-200 truncate font-medium">
@@ -621,11 +620,10 @@ export default function ProductDetailModal({
             {showLightbox && activeImageId && (
                 <div
                     onClick={() => closeLightbox()}
-                    className={`fixed inset-0 z-[75] flex flex-col justify-between p-2.5 sm:p-4 select-none transition-opacity duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        lightboxVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                    }`}
+                    data-visible={lightboxVisible}
+                    className="modal-overlay modal-overlay--lightbox fixed inset-0 z-[75] flex flex-col justify-between p-2.5 sm:p-4 select-none"
                 >
-                    <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/95 backdrop-blur-md" />
+                    <div className="modal-backdrop" aria-hidden="true" />
                     <div
                         onClick={(e) => e.stopPropagation()}
                         className="relative flex items-center justify-between gap-2 sm:gap-3 z-20"

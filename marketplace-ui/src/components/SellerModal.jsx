@@ -133,11 +133,10 @@ export default function SellerModal({
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
+            data-visible={isVisible}
+            className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4"
         >
-            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
+            <div className="modal-backdrop" aria-hidden="true" />
             <div
                 onClick={(e) => e.stopPropagation()}
                 className={`relative z-10 w-full max-w-3xl border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-4 sm:p-6 rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -285,7 +284,7 @@ export default function SellerModal({
                                                             e.currentTarget.onerror = null;
                                                             e.currentTarget.src = NO_PHOTO;
                                                         }}
-                                                        className="w-full h-full object-cover scale-100 group-hover:scale-105 group-active:scale-105 transform-gpu will-change-transform [backface-visibility:hidden] transition-transform duration-300 ease-out"
+                                                        className="w-full h-full object-contain"
                                                     />
                                                 </div>
 

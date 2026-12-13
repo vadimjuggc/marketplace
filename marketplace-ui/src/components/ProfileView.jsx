@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
     ArrowLeft,
     Package,
@@ -51,32 +51,6 @@ export default function ProfileView({
 
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [deleting, setDeleting] = useState(false);
-    const [entered, setEntered] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
-    const closeTimerRef = useRef(null);
-
-    useEffect(() => {
-        let id2 = 0;
-        const id1 = requestAnimationFrame(() => {
-            id2 = requestAnimationFrame(() => setEntered(true));
-        });
-        return () => {
-            cancelAnimationFrame(id1);
-            cancelAnimationFrame(id2);
-            if (closeTimerRef.current) {
-                clearTimeout(closeTimerRef.current);
-            }
-        };
-    }, []);
-
-    const handleBack = () => {
-        if (isClosing) return;
-        setIsClosing(true);
-        closeTimerRef.current = setTimeout(() => {
-            setIsClosing(false);
-            onBack();
-        }, 240);
-    };
 
     const hydrateOrderProducts = async (ordersList, isCancelled) => {
         const ids = [...new Set(ordersList.map((o) => o.productId).filter(Boolean))];
@@ -203,17 +177,11 @@ export default function ProfileView({
     }, [myProducts, productFilter]);
 
     return (
-        <div
-            className={`min-h-screen text-zinc-100 p-3.5 sm:p-4 md:p-8 pb-20 sm:pb-8 max-w-6xl mx-auto w-full transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                entered && !isClosing
-                    ? 'opacity-100'
-                    : 'opacity-0 translate-y-2'
-            }`}
-        >
+        <div className="min-h-screen text-zinc-100 p-3.5 sm:p-4 md:p-8 pb-20 sm:pb-8 max-w-6xl mx-auto w-full">
             <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-4 sm:pb-5 border-b border-white/[0.08]">
                 <button
                     type="button"
-                    onClick={handleBack}
+                    onClick={onBack}
                     className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition touch-manipulation cursor-pointer"
                 >
                     <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-1 group-active:-translate-x-1" />
@@ -401,13 +369,10 @@ export default function ProfileView({
                                     >
                                         <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                             <SmartImage
+                                                key={photo}
                                                 src={photo}
                                                 alt={p.title}
-                                                className={`w-full h-full object-cover ${
-                                                    isSold
-                                                        ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
-                                                        : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
-                                                }`}
+                                                className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
                                             />
                                             {isSold && (
                                                 <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
@@ -503,7 +468,7 @@ export default function ProfileView({
                                                             e.currentTarget.onerror = null;
                                                             e.currentTarget.src = NO_PHOTO;
                                                         }}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                        className="w-full h-full object-contain"
                                                     />
                                                 ) : (
                                                     <ShoppingBag size={20} className="text-zinc-400" />
@@ -556,13 +521,10 @@ export default function ProfileView({
                                 >
                                     <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#121216] mb-2.5 relative transform-gpu">
                                         <SmartImage
+                                            key={photo}
                                             src={photo}
                                             alt={p.title}
-                                            className={`w-full h-full object-cover ${
-                                                isSold
-                                                    ? 'blur-[2px] scale-[1.03] group-hover:scale-[1.07] group-active:scale-[1.07]'
-                                                    : 'scale-100 group-hover:scale-[1.04] group-active:scale-[1.04]'
-                                            }`}
+                                            className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
                                         />
                                         {isSold && (
                                             <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">

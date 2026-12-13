@@ -168,11 +168,10 @@ export default function AuthModal({ isOpen, onClose, onOpenTerms }) {
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
+            data-visible={isVisible}
+            className="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4"
         >
-            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/80 backdrop-blur-sm" />
+            <div className="modal-backdrop" aria-hidden="true" />
             <div
                 onClick={(e) => e.stopPropagation()}
                 className={`relative z-10 w-full max-w-sm border border-white/[0.1] bg-gradient-to-b from-[#16161b] to-[#0b0b0e] p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${

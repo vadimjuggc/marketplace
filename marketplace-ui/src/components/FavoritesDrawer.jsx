@@ -46,11 +46,10 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
     return (
         <div
             onClick={() => handleClose()}
-            className={`fixed inset-0 z-[65] flex justify-end transition-opacity duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
+            data-visible={isVisible}
+            className="modal-overlay modal-overlay--drawer fixed inset-0 z-[65] flex justify-end"
         >
-            <div className="fixed inset-x-0 -top-28 -bottom-28 bg-black/75 backdrop-blur-sm" />
+            <div className="modal-backdrop" aria-hidden="true" />
             <div
                 onClick={(e) => e.stopPropagation()}
                 className={`relative z-10 w-full max-w-md h-full border-l border-white/[0.08] bg-gradient-to-b from-[#151519] to-[#0a0a0c] p-4 sm:p-6 shadow-2xl flex flex-col overscroll-contain transform-gpu will-change-transform transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -124,7 +123,7 @@ export default function FavoritesDrawer({ isOpen, onClose, onSelectProduct, onOp
                                                 e.currentTarget.onerror = null;
                                                 e.currentTarget.src = NO_PHOTO;
                                             }}
-                                            className="w-full h-full object-cover"
+                                            className="w-full h-full object-contain"
                                         />
                                         {isSold && (
                                             <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
