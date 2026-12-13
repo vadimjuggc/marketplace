@@ -131,6 +131,8 @@ export default function App() {
     const [selectedSellerNick, setSelectedSellerNick] = useState(() => readInitialParam('seller') || null);
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [editingProduct, setEditingProduct] = useState(null);
+    const [profileProductsRevision, setProfileProductsRevision] = useState(0);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isCatalogClosing, setIsCatalogClosing] = useState(false);
     const [profileTab, setProfileTab] = useState('products');
@@ -434,6 +436,15 @@ export default function App() {
         setProducts((prev) => prev.filter((p) => p.id !== deletedId));
     };
 
+    const handleProductSaved = (product) => {
+        setProfileProductsRevision((revision) => revision + 1);
+        setSelectedProduct((current) => current?.id === product.id ? product : current);
+        updateRecentItem(product);
+        updateFavoriteItem(product);
+        setCompareItems((items) => items.map((item) => item.id === product.id ? product : item));
+        refreshCatalog();
+    };
+
     const handleSelectProductFromSeller = (product) => {
         handleOpenProduct(product);
     };
@@ -514,6 +525,8 @@ export default function App() {
                     onSelectProduct={handleOpenProduct}
                     onProductDeleted={handleProductDeleted}
                     onOpenCreate={() => setIsCreateOpen(true)}
+                    onEditProduct={setEditingProduct}
+                    productsRevision={profileProductsRevision}
                 />
             ) : (
                 <div className={`${isCatalogClosing ? 'animate-view-out' : 'animate-view-in'} flex flex-col flex-1`}>
@@ -1287,11 +1300,17 @@ export default function App() {
                 onOpenTerms={() => setIsTermsOpen(true)}
             />
 
-            <CreateProductModal
-                isOpen={isCreateOpen}
-                onClose={() => setIsCreateOpen(false)}
-                onCreated={refreshCatalog}
-            />
+            {(isCreateOpen || editingProduct) && (
+                <CreateProductModal
+                    isOpen
+                    product={editingProduct}
+                    onClose={() => {
+                        setIsCreateOpen(false);
+                        setEditingProduct(null);
+                    }}
+                    onSaved={handleProductSaved}
+                />
+            )}
 
             <CartModal
                 isOpen={isCartOpen}
@@ -1322,7 +1341,7 @@ export default function App() {
             />
 
             <ProductDetailModal
-                key={`product-${selectedProduct?.id ?? 'closed'}`}
+                key={`product-${selectedProduct?.id ?? 'closed'}-${selectedProduct?.imageIds?.join(',') ?? ''}`}
                 product={selectedProduct}
                 similarProducts={similarProducts}
                 isOpen={Boolean(selectedProduct)}
@@ -1331,6 +1350,8 @@ export default function App() {
                 }
                 onToggleCompare={handleToggleCompare}
                 onClose={handleCloseProductDetail}
+                onEditProduct={setEditingProduct}
+                isEditing={Boolean(editingProduct)}
                 onPurchased={handlePurchased}
                 onOpenAuth={() => setIsAuthOpen(true)}
                 onOpenCart={() => setIsCartOpen(true)}
@@ -1353,6 +1374,7 @@ export default function App() {
                 onOpenAuth={() => setIsAuthOpen(true)}
                 hasOverlayAbove={
                     Boolean(selectedProduct) ||
+                    Boolean(editingProduct) ||
                     isAuthOpen ||
                     isCartOpen ||
                     isFavoritesOpen ||

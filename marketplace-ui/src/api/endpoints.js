@@ -17,6 +17,7 @@ export const productApi = {
     getById: (id) => api.get(`/products/${id}`),
     getMyProducts: () => api.get('/products/my'),
     create: (formData) => api.post('/products', formData),
+    update: (id, formData) => api.put(`/products/${id}`, formData),
     delete: (id) => api.delete(`/products/${id}`),
 };
 

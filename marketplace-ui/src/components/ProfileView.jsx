@@ -11,6 +11,7 @@ import {
     TrendingUp,
     CheckCircle2,
     RefreshCw,
+    Pencil,
 } from 'lucide-react';
 import { productApi, orderApi, imageApi } from '../api/endpoints';
 import { useAuth } from '../hooks/useAuth';
@@ -33,6 +34,8 @@ export default function ProfileView({
     onSelectProduct,
     onProductDeleted,
     onOpenCreate,
+    onEditProduct,
+    productsRevision,
 }) {
     const { user } = useAuth();
     const { favorites, removeFavorite } = useFavorites();
@@ -121,7 +124,7 @@ export default function ProfileView({
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [productsRevision]);
 
     const handleRefresh = async () => {
         setRefreshing(true);
@@ -432,17 +435,31 @@ export default function ProfileView({
                                                 </div>
 
                                                 {!isSold && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setConfirmDeleteId(p.id);
-                                                        }}
-                                                        className="p-1.5 rounded-lg hover:bg-red-950/60 hover:text-red-400 text-zinc-400 transition cursor-pointer flex-shrink-0 ml-1"
-                                                        title="Удалить товар"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
+                                                    <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                onEditProduct(p);
+                                                            }}
+                                                            className="btn-graphite p-1.5 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
+                                                            title="Редактировать объявление"
+                                                            aria-label="Редактировать объявление"
+                                                        >
+                                                            <Pencil size={14} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setConfirmDeleteId(p.id);
+                                                            }}
+                                                            className="p-1.5 rounded-lg hover:bg-red-950/60 hover:text-red-400 text-zinc-400 transition cursor-pointer"
+                                                            title="Удалить товар"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </div>
                                                 )}
                                             </div>
                                         </div>

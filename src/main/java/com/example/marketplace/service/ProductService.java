@@ -1,6 +1,7 @@
 package com.example.marketplace.service;
 
 import com.example.marketplace.dto.ProductResponse;
+import com.example.marketplace.dto.UpdateProductRequest;
 import com.example.marketplace.entity.Image;
 import com.example.marketplace.entity.Product;
 import com.example.marketplace.entity.User;
@@ -17,6 +18,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -63,11 +65,7 @@ public class ProductService {
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Товар с id " + id + " не найден"));
-        List<Long> imageIds = new ArrayList<>();
-        for (Object[] row : imageRepository.findImageIdsByProductIds(List.of(id))) {
-            imageIds.add((Long) row[1]);
-        }
-        return productMapper.toResponse(product, imageIds);
+        return productMapper.toResponse(product, getImageIds(id));
     }
 
     @Transactional
@@ -91,15 +89,7 @@ public class ProductService {
             for (MultipartFile file : files) {
                 if (file.isEmpty()) continue;
 
-                Image image = new Image();
-                image.setName(file.getName());
-                image.setOriginalFileName(file.getOriginalFilename());
-                image.setContentType(file.getContentType());
-                image.setSize(file.getSize());
-                image.setBytes(file.getBytes());
-                image.setProduct(savedProduct);
-
-                Image savedImage = imageRepository.save(image);
+                Image savedImage = saveImage(savedProduct, file);
                 savedProduct.getImages().add(savedImage);
 
                 if (isFirst) {
@@ -113,6 +103,89 @@ public class ProductService {
         return productMapper.toResponse(savedProduct);
     }
 
+    @Transactional(rollbackFor = IOException.class)
+    public ProductResponse updateProduct(Long productId, UpdateProductRequest request, Long userId)
+            throws IOException {
+        Product product = productRepository.findByIdForUpdate(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Товар не найден"));
+
+        if (product.getSeller() == null || !product.getSeller().getId().equals(userId)) {
+            throw new SecurityException("Вы не можете редактировать чужое объявление");
+        }
+        if (product.isSold()) {
+            throw new IllegalStateException("Нельзя редактировать уже проданный товар");
+        }
+
+        List<Long> currentImageIds = getImageIds(productId);
+        List<Long> retainedImageIds = request.retainedImageIds();
+        if (new HashSet<>(retainedImageIds).size() != retainedImageIds.size()
+                || !currentImageIds.containsAll(retainedImageIds)) {
+            throw new IllegalStateException("Список фотографий объявления изменился. Откройте редактирование заново");
+        }
+        if (request.coverImageId() != null && !retainedImageIds.contains(request.coverImageId())) {
+            throw new IllegalStateException("Обложка должна быть среди фотографий объявления");
+        }
+
+        List<MultipartFile> files = request.images();
+        int imageCount = retainedImageIds.size() + files.size();
+        if (imageCount > 5) {
+            throw new IllegalStateException("Максимальное количество фотографий — 5");
+        }
+        if (imageCount == 0 && !currentImageIds.isEmpty()) {
+            throw new IllegalStateException("Оставьте хотя бы одну фотографию объявления");
+        }
+        for (MultipartFile file : files) {
+            if (file.isEmpty() || file.getContentType() == null || !file.getContentType().startsWith("image/")) {
+                throw new IllegalStateException("Допускаются только файлы изображений");
+            }
+        }
+
+        List<Long> removedImageIds = currentImageIds.stream()
+                .filter(id -> !retainedImageIds.contains(id))
+                .toList();
+        if (!removedImageIds.isEmpty()) {
+            imageRepository.deleteAllByIdInBatch(removedImageIds);
+        }
+
+        List<Long> updatedImageIds = new ArrayList<>(currentImageIds);
+        updatedImageIds.retainAll(retainedImageIds);
+        Long coverImageId = request.coverImageId();
+        for (MultipartFile file : files) {
+            Long imageId = saveImage(product, file).getId();
+            updatedImageIds.add(imageId);
+            if (coverImageId == null) {
+                coverImageId = imageId;
+            }
+        }
+        if (coverImageId == null && !updatedImageIds.isEmpty()) {
+            coverImageId = updatedImageIds.get(0);
+        }
+
+        product.setTitle(request.title());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setCity(request.city());
+        product.setPreviewImageId(coverImageId);
+        return productMapper.toResponse(product, updatedImageIds);
+    }
+
+    private List<Long> getImageIds(Long productId) {
+        return imageRepository.findImageIdsByProductIds(List.of(productId)).stream()
+                .map(row -> (Long) row[1])
+                .toList();
+    }
+
+    private Image saveImage(Product product, MultipartFile file) throws IOException {
+        Image image = new Image();
+        image.setName(file.getName());
+        image.setOriginalFileName(file.getOriginalFilename());
+        image.setContentType(file.getContentType());
+        image.setSize(file.getSize());
+        image.setBytes(file.getBytes());
+        image.setProduct(product);
+        return imageRepository.save(image);
+    }
+
     @Transactional(readOnly = true)
     public List<ProductResponse> getMyProducts(Long userId) {
         return mapProducts(productRepository.findBySeller_IdOrderByCreatedAtDesc(userId));
@@ -120,7 +193,7 @@ public class ProductService {
 
     @Transactional
     public void deleteProduct(Long productId, Long userId) {
-        Product product = productRepository.findById(productId)
+        Product product = productRepository.findByIdForUpdate(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Товар не найден"));
 
         if (product.getSeller() == null || !product.getSeller().getId().equals(userId)) {

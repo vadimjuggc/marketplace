@@ -1,7 +1,9 @@
 package com.example.marketplace.controller;
 
 import com.example.marketplace.dto.ProductResponse;
+import com.example.marketplace.dto.UpdateProductRequest;
 import com.example.marketplace.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -55,6 +57,14 @@ public class ProductController {
     @GetMapping("/my")
     public ResponseEntity<List<ProductResponse>> getMyProducts(@AuthenticationPrincipal Long userId) {
         return ResponseEntity.ok(productService.getMyProducts(userId));
+    }
+
+    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductResponse> updateProduct(
+            @PathVariable Long id,
+            @Valid @ModelAttribute UpdateProductRequest request,
+            @AuthenticationPrincipal Long userId) throws IOException {
+        return ResponseEntity.ok(productService.updateProduct(id, request, userId));
     }
 
     @DeleteMapping("/{id}")

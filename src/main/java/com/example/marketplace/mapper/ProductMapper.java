@@ -5,6 +5,7 @@ import com.example.marketplace.entity.Image;
 import com.example.marketplace.entity.Product;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -22,6 +23,12 @@ public class ProductMapper {
         Long previewId = product.getPreviewImageId() != null
                 ? product.getPreviewImageId()
                 : (!safeImageIds.isEmpty() ? safeImageIds.get(0) : null);
+
+        if (!safeImageIds.isEmpty() && !safeImageIds.get(0).equals(previewId) && safeImageIds.contains(previewId)) {
+            safeImageIds = new ArrayList<>(safeImageIds);
+            safeImageIds.remove(previewId);
+            safeImageIds.add(0, previewId);
+        }
 
         return new ProductResponse(
                 product.getId(),

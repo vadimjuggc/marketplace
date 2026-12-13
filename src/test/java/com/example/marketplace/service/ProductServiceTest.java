@@ -50,7 +50,7 @@ class ProductServiceTest {
         product.setSeller(seller);
         product.setSold(false);
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdForUpdate(productId)).thenReturn(Optional.of(product));
 
         assertDoesNotThrow(() -> productService.deleteProduct(productId, userId));
 
@@ -72,7 +72,7 @@ class ProductServiceTest {
         product.setSeller(foreignSeller);
         product.setSold(false);
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdForUpdate(productId)).thenReturn(Optional.of(product));
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -97,7 +97,7 @@ class ProductServiceTest {
         product.setSeller(seller);
         product.setSold(true);
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdForUpdate(productId)).thenReturn(Optional.of(product));
 
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,

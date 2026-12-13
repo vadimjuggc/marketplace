@@ -17,6 +17,7 @@ import {
     ZoomIn,
     ZoomOut,
     RotateCcw,
+    Pencil,
 } from 'lucide-react';
 import { imageApi, orderApi } from '../api/endpoints';
 import { useAuth } from '../hooks/useAuth';
@@ -47,6 +48,8 @@ export default function ProductDetailModal({
     onOpenCart,
     onSellerClick,
     onSelectProduct,
+    onEditProduct,
+    isEditing,
 }) {
     const { user, isAuthenticated } = useAuth();
     const { addToCart, isInCart } = useCart();
@@ -136,7 +139,7 @@ export default function ProductDetailModal({
     );
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen || isEditing) return;
 
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
@@ -154,7 +157,7 @@ export default function ProductDetailModal({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, handleClose]);
+    }, [isOpen, isEditing, lightboxOpen, images.length, handlePrevImage, handleNextImage, closeLightbox, handleClose]);
 
     if (!shouldRender || !product) return null;
 
@@ -284,6 +287,7 @@ export default function ProductDetailModal({
     return (
         <>
             <div
+                inert={isEditing ? '' : undefined}
                 onClick={() => handleClose()}
                 className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
@@ -513,7 +517,7 @@ export default function ProductDetailModal({
                                     </div>
                                 </div>
 
-                                {!isSold && (
+                                {!isSold && !isOwner && (
                                     <div className="mt-4 p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center gap-2.5 text-xs text-zinc-300">
                                         <ShieldCheck size={16} className="text-emerald-400 flex-shrink-0" />
                                         <span>
@@ -567,9 +571,14 @@ export default function ProductDetailModal({
                                     Товар уже продан
                                 </div>
                             ) : isOwner ? (
-                                <div className="text-center py-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-zinc-300 text-sm font-medium">
-                                    Это ваше объявление
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => onEditProduct(product)}
+                                    className="btn-graphite w-full py-3 rounded-xl border border-white/10 bg-gradient-to-b from-[#1e1e24] to-[#131317] text-white hover:border-zinc-500 font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer"
+                                >
+                                    <Pencil size={16} />
+                                    Редактировать объявление
+                                </button>
                             ) : (
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <button
