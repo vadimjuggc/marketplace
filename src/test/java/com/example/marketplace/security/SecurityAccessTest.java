@@ -60,20 +60,20 @@ class SecurityAccessTest {
     }
 
     @Test
-    @DisplayName("Попытка оформить заказ без токена возвращает 401 Unauthorized или 403 Forbidden")
+    @DisplayName("Попытка оформить заказ без токена возвращает 401 Unauthorized")
     void createOrder_WithoutToken_ReturnsUnauthorized() throws Exception {
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"productId\": 1}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     @DisplayName("Запрос с некорректным JWT токеном отклоняется")
-    void requestWithInvalidToken_ReturnsForbidden() throws Exception {
+    void requestWithInvalidToken_ReturnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/orders/my")
                         .header("Authorization", "Bearer invalid_malformed_token"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -80,6 +80,55 @@ docker compose up -d --build
 
 После запуска интерфейс и API доступны на `http://localhost` (PostgreSQL проброшен на `5433`).
 
+## CI/CD
+
+GitHub Actions запускает тесты Java 17 с отдельной базой PostgreSQL и проверяет сборку React на каждый push и pull request в `master`. После успешных проверок push в `master` может автоматически обновлять VPS.
+
+### Подключение существующего VPS
+
+1. Создайте на своём компьютере отдельную пару ключей для GitHub Actions. Оставьте парольную фразу пустой для автоматического входа.
+
+   ```bash
+   ssh-keygen -t ed25519 -C marketplace-actions -f ~/.ssh/marketplace_actions
+   ```
+
+2. После публикации workflow обновите репозиторий на VPS и установите сценарий деплоя от имени `root`. Сценарий берёт путь, имя проекта и список Compose-файлов у контейнера `marketplace-frontend`.
+
+   ```bash
+   cd ~/marketplace
+   git pull --ff-only origin master
+   install -o root -g root -m 0755 .github/deploy-marketplace.sh /usr/local/sbin/deploy-marketplace
+   install -d -m 0700 /root/.ssh
+   touch /root/.ssh/authorized_keys
+   chmod 600 /root/.ssh/authorized_keys
+   ```
+
+   Добавьте в `/root/.ssh/authorized_keys` отдельную строку с префиксом ниже и **полным содержимым** локального файла `marketplace_actions.pub` после пробела. Для этого ключа SSH запускает только сценарий деплоя.
+
+   ```text
+   restrict,command="/usr/local/sbin/deploy-marketplace" ssh-ed25519 AAAA... marketplace-actions
+   ```
+
+3. В GitHub откройте **Settings → Secrets and variables → Actions** и добавьте секреты.
+
+   | Секрет | Значение |
+   |---|---|
+   | `VPS_HOST` | IP-адрес или доменное имя VPS без пользователя и порта |
+   | `VPS_SSH_PRIVATE_KEY` | Содержимое локального файла `marketplace_actions` без расширения |
+   | `VPS_KNOWN_HOSTS` | Строка с адресом VPS и публичным ключом хоста из доверенной SSH-сессии |
+
+   Получите строку для `VPS_KNOWN_HOSTS` в уже открытой сессии на VPS, подставив тот же адрес, что в `VPS_HOST`.
+
+   ```bash
+   printf '%s %s\n' 'VPS_IP_ИЛИ_ДОМЕН' "$(cat /etc/ssh/ssh_host_ed25519_key.pub)"
+   ```
+
+   Если SSH работает на порту, отличном от 22, используйте в этой строке формат `[VPS_IP_ИЛИ_ДОМЕН]:2222` и добавьте переменную `VPS_SSH_PORT` со своим портом.
+
+4. В разделе **Variables** добавьте `DEPLOY_ENABLED` со значением `true`. Первый запуск можно сделать вручную в **Actions → CI/CD → Run workflow**, выбрав `master`.
+
+Деплой проверяет, что протестированный коммит всё ещё последний в `origin/master`, пересобирает `app` и `frontend` с действующей конфигурацией Compose и проверяет доступность API на опубликованном порту фронтенда.
+
 <details>
 <summary>Локальный запуск без Docker и прогон тестов</summary>
 

@@ -60,23 +60,19 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         if (!token) return;
+        let delay = 0;
         try {
             const base64Url = token.split('.')[1];
             const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
             const payload = JSON.parse(atob(base64));
             if (!payload.exp) return;
 
-            const timeLeft = payload.exp * 1000 - Date.now();
-            if (timeLeft <= 0) {
-                logout();
-                return;
-            }
-
-            const timer = setTimeout(logout, Math.min(timeLeft, 2147483647));
-            return () => clearTimeout(timer);
+            delay = Math.max(0, Math.min(payload.exp * 1000 - Date.now(), 2147483647));
         } catch {
-            logout();
+            // An unreadable token should be cleared on the next tick.
         }
+        const timer = setTimeout(logout, delay);
+        return () => clearTimeout(timer);
     }, [token, logout]);
 
     const login = async (credentials) => {

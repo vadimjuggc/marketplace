@@ -1,4 +1,5 @@
 /mvnw text eol=lf
+/.github/deploy-marketplace.sh text eol=lf
 *.cmd text eol=crlf
 marketplace-ui/** linguist-detectable=true
 marketplace-ui/src/**/*.jsx linguist-language=JavaScript
