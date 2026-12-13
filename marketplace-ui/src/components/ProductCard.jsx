@@ -90,7 +90,8 @@ export default function ProductCard({
                         key={photo}
                         src={photo}
                         alt={product.title}
-                        className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
+                        framed
+                        className={isSold ? 'blur-[2px]' : ''}
                     />
                     {photoCount > 1 && !isSold && (
                         <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 text-xs font-medium text-zinc-200 tabular-nums">
@@ -213,7 +214,8 @@ export default function ProductCard({
                     key={photo}
                     src={photo}
                     alt={product.title}
-                    className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
+                    framed
+                    className={isSold ? 'blur-[2px]' : ''}
                 />
 
                 {isNew && (

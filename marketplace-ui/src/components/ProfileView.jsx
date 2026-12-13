@@ -372,7 +372,8 @@ export default function ProfileView({
                                                 key={photo}
                                                 src={photo}
                                                 alt={p.title}
-                                                className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
+                                                framed
+                                                className={isSold ? 'blur-[2px]' : ''}
                                             />
                                             {isSold && (
                                                 <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">
@@ -524,7 +525,8 @@ export default function ProfileView({
                                             key={photo}
                                             src={photo}
                                             alt={p.title}
-                                            className={`w-full h-full object-contain ${isSold ? 'blur-[2px]' : ''}`}
+                                            framed
+                                            className={isSold ? 'blur-[2px]' : ''}
                                         />
                                         {isSold && (
                                             <div className="absolute inset-0 rounded-xl bg-black/55 flex items-center justify-center">

@@ -13,6 +13,7 @@ import { userApi, imageApi } from '../api/endpoints';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { useModalAnimation } from '../hooks/useModalAnimation';
+import SmartImage from './SmartImage';
 import { NO_PHOTO, formatPrice, extractErrorMessage, isProductSold } from '../utils/formatters';
 
 export default function SellerModal({
@@ -277,14 +278,11 @@ export default function SellerModal({
                                                 className="group border border-white/[0.07] bg-gradient-to-b from-[#1a1a20] to-[#111115] hover:border-zinc-500 rounded-xl overflow-hidden p-2 sm:p-2.5 transition-[border-color,transform] duration-200 active:scale-[0.98] touch-manipulation cursor-pointer flex flex-col justify-between"
                                             >
                                                 <div className="aspect-square w-full rounded-lg overflow-hidden bg-black mb-2 relative transform-gpu">
-                                                    <img
+                                                    <SmartImage
+                                                        key={photo}
                                                         src={photo}
                                                         alt={p.title}
-                                                        onError={(e) => {
-                                                            e.currentTarget.onerror = null;
-                                                            e.currentTarget.src = NO_PHOTO;
-                                                        }}
-                                                        className="w-full h-full object-contain"
+                                                        framed
                                                     />
                                                 </div>
 

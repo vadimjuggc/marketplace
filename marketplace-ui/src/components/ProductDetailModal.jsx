@@ -543,9 +543,10 @@ export default function ProductDetailModal({
                                                     >
                                                         <div className="aspect-square rounded-lg overflow-hidden bg-[#101014] mb-1 sm:mb-1.5 transform-gpu">
                                                             <SmartImage
+                                                                key={simPhoto}
                                                                 src={simPhoto}
                                                                 alt={sim.title}
-                                                                className="w-full h-full object-contain"
+                                                                framed
                                                             />
                                                         </div>
                                                         <p className="text-[11px] sm:text-xs text-zinc-200 truncate font-medium">

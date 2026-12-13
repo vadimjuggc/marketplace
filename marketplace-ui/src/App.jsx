@@ -1218,7 +1218,8 @@ export default function App() {
                                                         key={`${photo}-${catalogSyncKey}`}
                                                         src={photo}
                                                         alt={item.title}
-                                                        className={`w-full h-full object-contain ${sold ? 'blur-[2px]' : ''}`}
+                                                        framed
+                                                        className={sold ? 'blur-[2px]' : ''}
                                                     />
                                                     {sold && (
                                                         <div className="absolute inset-0 rounded-lg bg-black/55 flex items-center justify-center">
